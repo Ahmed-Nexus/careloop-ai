@@ -30,6 +30,10 @@ try{
  const menu=page.locator('#languageMenu');
  assert.equal(await menu.inputValue(),'fr');
  assert.equal(await page.locator('#languages button').count(),0);
+ assert.equal(await page.locator('main form').first().getAttribute('autocomplete'),'off');
+ assert.equal(await field('email').getAttribute('autocomplete'),'off');
+ assert.equal(await field('password').getAttribute('autocomplete'),'off');
+ assert.match(await page.locator('.autofill-warning').innerText(),/identifiants personnels/);
  await action('signUp').click();
  await field('email').fill(email);await field('password').fill(password);await field('synthetic').check();await page.locator('form [data-action=signUp]').click();
  await page.locator('.mailbox-panel summary').click();await field('mailPassword').fill(password);

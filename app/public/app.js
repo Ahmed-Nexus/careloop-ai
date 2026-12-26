@@ -91,8 +91,10 @@ async function perform(fn){
  }
  finally{setBusy(false);}
 }
-function navigate(view){if(state.busy)return;stopVoice();state.view=view;if(view==='ocr'||view==='review')state.ocrSample=state.dashboard?.label?.sampleId??'clear';clearNotice();render();$('main').focus({preventScroll:true});}
-function updateDashboard(d){stopVoice();state.reminderEpoch++;state.reminders=d.reminders??null;if(state.invite&&!d.pendingInvites?.some(p=>p.email===state.invite.email))state.invite=null;state.dashboard=d;state.user=d.user;state.lastSync=new Date().toISOString();state.refreshError=false;render();}
+const reviewView=()=>state.dashboard?.label?.source==='ocr'?'ocr':'review';
+const reviewButton=klass=>button(reviewView()==='ocr'?'openOcr':'review',()=>navigate('review'),klass);
+function navigate(view){if(state.busy)return;if(view==='review')view=reviewView();stopVoice();state.view=view;if(view==='ocr'||view==='review')state.ocrSample=state.dashboard?.label?.sampleId??'clear';clearNotice();render();$('main').focus({preventScroll:true});}
+function updateDashboard(d){stopVoice();state.reminderEpoch++;state.reminders=d.reminders??null;if(state.invite&&!d.pendingInvites?.some(p=>p.email===state.invite.email))state.invite=null;state.dashboard=d;state.user=d.user;if(state.view==='review'&&d.label?.source==='ocr')state.view='ocr';state.lastSync=new Date().toISOString();state.refreshError=false;render();}
 async function refresh(){
  try{updateDashboard(await api('/dashboard'));}
  catch(e){
@@ -133,32 +135,38 @@ function form(content,handler,submitKey){
  const f=tag('form',{class:'form',onsubmit:e=>{e.preventDefault();const data=new FormData(f);perform(()=>handler(data));}},content,tag('button',{type:'submit',class:'primary','data-action':submitKey},tr(submitKey)));
  return f;
 }
+function credentialsForm(content,handler,submitKey){
+ const f=form(content,handler,submitKey);
+ if(state.hostedDemo)f.setAttribute('autocomplete','off');
+ return f;
+}
+const credentialsAutocomplete=value=>state.hostedDemo?'off':value;
 function authScreen(){
  const hero=el('section','auth-hero',el('div','hero-mark','♥'),text('h1','authHero'),text('p','slogan','slogan'),text('p','authLead'),el('div','hero-feature',el('span','hero-dot','✓'),text('span','labelTitle')),el('div','hero-feature',el('span','hero-dot','✓'),text('span','selfReport')),el('div','hero-feature',el('span','hero-dot','✓'),text('span','roleFamily')));
  let card;
  if(state.auth==='verify'){
   const v=state.verification??{email:''};
   card=panel('verify',hint(state.hostedDemo?'hostedVerifyLead':'verifyLead'),
-   form([field('email',control('email','email',v.email,{autocomplete:'username',maxlength:120})),field('token',control('text','token','',{autocomplete:'one-time-code',maxlength:64,dir:'ltr'}))],async fd=>{
+   credentialsForm([field('email',control('email','email',v.email,{autocomplete:credentialsAutocomplete('username'),maxlength:120})),field('token',control('text','token','',{autocomplete:'one-time-code',maxlength:64,dir:'ltr'}))],async fd=>{
     await api('/verify','POST',{email:fd.get('email'),token:fd.get('token').trim()});state.verification=null;state.auth='signin';render();document.querySelector('main input[name=email]')?.focus();flash(tr('verified'));
    },'verify'),
    state.hostedDemo?el('details','mailbox-panel',tag('summary',{},tr('demoMailbox')),hint('demoMailboxHelp'),
-    form([field('email',control('email','mailEmail',v.email,{autocomplete:'username',maxlength:120})),field('password',control('password','mailPassword','',{autocomplete:'current-password',maxlength:128}))],async fd=>{
+    credentialsForm([field('email',control('email','mailEmail',v.email,{autocomplete:credentialsAutocomplete('username'),maxlength:120})),field('password',control('password','mailPassword','',{autocomplete:credentialsAutocomplete('current-password'),maxlength:128}))],async fd=>{
      const message=await api('/demo/mailbox','POST',{email:fd.get('mailEmail'),password:fd.get('mailPassword')});
      state.verification={email:fd.get('mailEmail')};render();const input=document.querySelector('main input[name=token]');input.value=message.token;input.focus();flash(tr('demoCodeReady'));
     },'demoMailbox')):null,
    el('div','auth-switch',button('resend',()=>{state.verification={email:document.querySelector('main input[name=email]').value};state.auth='resend';render();},'text-button'),button('signIn',()=>{state.auth='signin';state.verification=null;render();},'text-button')));
  }else if(state.auth==='resend'){
   card=panel('resend',hint('resendHelp'),
-   form([field('email',control('email','email',state.verification?.email??'',{autocomplete:'username',maxlength:120})),field('password',control('password','password','',{autocomplete:'current-password',maxlength:128}))],async fd=>{
+   credentialsForm([field('email',control('email','email',state.verification?.email??'',{autocomplete:credentialsAutocomplete('username'),maxlength:120})),field('password',control('password','password','',{autocomplete:credentialsAutocomplete('current-password'),maxlength:128}))],async fd=>{
     const email=fd.get('email');await api('/verification/resend','POST',{email,password:fd.get('password')});state.verification={email};state.auth='verify';render();flash(tr(state.hostedDemo?'demoMessageReady':'verificationSent'));
    },'resend'),button('verify',()=>{state.auth='verify';render();},'text-button'));
  }else{
   const register=state.auth==='signup';
-  const authFields=[field('email',control('email','email','',{placeholder:'alex@example.test',autocomplete:'username',maxlength:120})),field('password',control('password','password','',{minlength:register?12:1,maxlength:128,autocomplete:register?'new-password':'current-password',placeholder:' '}))];
+  const authFields=[field('email',control('email','email','',{placeholder:'alex@example.test',autocomplete:credentialsAutocomplete('username'),maxlength:120})),field('password',control('password','password','',{minlength:register?12:1,maxlength:128,autocomplete:credentialsAutocomplete(register?'new-password':'current-password'),placeholder:' '}))];
   if(register)authFields.push(tag('label',{class:'check'},tag('input',{type:'checkbox',name:'synthetic',required:true}),tr('agree')));
   card=panel(register?'signUp':'signIn',hint(state.hostedDemo?'hostedSecureNote':'secureNote'),
-   form(authFields,async fd=>{
+   credentialsForm(authFields,async fd=>{
     const email=fd.get('email'),password=fd.get('password');
     if(register){await api('/register','POST',{email,password,language:state.lang,synthetic:fd.get('synthetic')==='on'});state.verification={email};state.auth='verify';render();flash(tr(state.hostedDemo?'demoMessageReady':'verificationSent'));}
     else{try{const result=await api('/login','POST',{email,password});state.user=result.user;state.view='today';state.verification=null;if(state.user.role)await refresh();else render();}
@@ -168,7 +176,7 @@ function authScreen(){
    state.hostedDemo&&!register?el('details','access-help',tag('summary',{},tr('lostAccess')),hint('lostAccessHelp')):null,
    !register?button('verify',()=>{state.auth='verify';render();},'text-button'):null);
  }
- return el('div','auth-grid',hero,el('div','auth-card',card));
+ return el('div','auth-grid',hero,el('div','auth-card',state.hostedDemo?el('div','autofill-warning',text('strong','autofillWarning')):null,card));
 }
 async function finishSetup(profile){
  const id=state.user.id;
@@ -282,7 +290,7 @@ async function respond(choice,mode='button',raw=''){
 }
 function checkinPanel(){
  const d=state.dashboard,check=d.checkin;
- if(!d.label.ready)return panel('checkinStatus',statusBadge('blocked'),hint('checkReview'),button('review',()=>navigate('review')));
+ if(!d.label.ready)return panel('checkinStatus',statusBadge('blocked'),hint('checkReview'),reviewButton());
  const voiceStatus=tag('p',{class:'hint',role:'status'});
  const free=tag('input',{name:'reply',maxlength:200,required:true,autocomplete:'off',placeholder:tr('free'),dir:'auto'});
  const freeForm=tag('form',{class:'reply-form',onsubmit:e=>{e.preventDefault();respond(null,'text',free.value);}},field('free',free),tag('button',{type:'submit',class:'secondary','data-action':'analyze'},tr('analyze')));
@@ -297,7 +305,7 @@ function labelSummary(label){
   el('dl','readout',l.fields.map(f=>el('div','readout-item',tag('dt',{},tr(f.key)),tag('dd',{class:f.readable?'':'unread',dir:'auto'},f.readable?f.value:tr('unread'))))),
   l.ready?el('div','schedule',text('span','timeline','hint'),tag('strong',{dir:'ltr'},l.fields.find(f=>f.key==='time')?.value??'—'),hint('onDemand'),button('reminders',()=>navigate('reminders'),'secondary')):
    el('div','callout',text('strong','nextAction'),text('p',l.questions.length?'pharmacist':'checkReview'),l.questions.length?el('ul','',l.questions.map(k=>el('li','',tr(k)))):null),
-  button('review',()=>navigate('review'),'secondary'));
+  reviewButton('secondary'));
 }
 function selectedMedication(){
  return state.dashboard.medications.find(m=>m.id===state.dashboard.medicationId);
@@ -365,7 +373,7 @@ function remindersScreen(){
   field('reminderZone',control('text','zone',r?.zone??zone,{list:'timezones',maxlength:80,dir:'ltr',autocomplete:'off'})),tag('datalist',{id:'timezones'},...zones.map(z=>tag('option',{value:z}))),hint('zoneHelp'),
   tag('label',{class:'check'},tag('input',{type:'checkbox',name:'scheduleConfirmed',required:true}),tr('scheduleConfirm'))],async fd=>{
    updateDashboard(await api('/reminders/enable','POST',{zone:fd.get('zone'),confirmed:fd.get('scheduleConfirmed')==='on'}));flash(tr('scheduleSaved'));
-  },'enableReminder'):el('div','callout',hint('checkReview'),button('review',()=>navigate('review'),'secondary'));
+  },'enableReminder'):el('div','callout',hint('checkReview'),reviewButton('secondary'));
  return el('div','dashboard',header(tr('reminders'),tr('reminderLead'),button('refresh',()=>perform(refresh),'secondary')),medContext(),
   el('div','dashboard-grid',panel('scheduleSettings',el('div','schedule-status',r?statusBadge(reminderKeys[r.status]):hint('reminderUnavailable')),scheduleForm,r?.zone?button('disableReminder',()=>perform(async()=>{updateDashboard(await api('/reminders/disable','POST',{}));flash(tr('success'));}),'danger'):null),
    panel('reminderOverview',hint('reminderLimit'),el('div','reminder-overview',...reminderRows()),hint('reminderSafe'))),
@@ -476,7 +484,7 @@ function render(){
  if(!state.user){main.replaceChildren(authScreen());return;}
  if(!state.user.role){main.replaceChildren(onboardingScreen());return;}
  if(!state.dashboard){main.replaceChildren(el('div','narrow',panel('familyUnavailable',hint('refreshHelp'),button('refresh',()=>perform(refresh)))));return;}
- const tabs=state.user.role==='patient'?['today','review','ocr','reminders','connections','lab','profile']:['today','connections','profile'];
+ const tabs=state.user.role==='patient'?['today',...(state.dashboard.label.source==='ocr'?[]:['review']),'ocr','reminders','connections','lab','profile']:['today','connections','profile'];
  nav.replaceChildren(el('span','nav-role',tr(state.user.role)),...tabs.map(k=>tag('button',{type:'button',class:'nav-item'+(state.view===k?' active':''),'data-action':'nav-'+k,'aria-current':state.view===k?'page':null,onclick:()=>navigate(k)},tr(k))));
  const content=state.view==='profile'?profileScreen():state.view==='connections'?connectionsScreen():state.view==='review'&&state.user.role==='patient'?reviewScreen():state.view==='ocr'&&state.user.role==='patient'?ocrScreen():state.view==='reminders'&&state.user.role==='patient'?remindersScreen():state.view==='lab'&&state.user.role==='patient'?labScreen():state.user.role==='patient'?patientToday():familyToday();
  main.replaceChildren(content);

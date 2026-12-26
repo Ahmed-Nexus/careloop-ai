@@ -24,6 +24,8 @@ CareLoop keeps the original words, asks the mother to clarify and leaves the dos
 
 **Forgot the demo email or password?** The prototype has no password reset or account recovery. Passwords are stored as hashes and cannot be read back. If your browser saved the credentials, check its password manager. Otherwise, create a new account with a different fictional `@example.test` address and a new throwaway password of at least 12 characters. Use **Open test mailbox** with those same credentials to verify the new account. The old account's demo data does not transfer. Do not use a real email address, a real prescription or a reused password.
 
+Browsers may still suggest personal saved logins despite the demo forms requesting no autofill. Ignore those suggestions. A generic “incorrect email or password” message does not identify which credential failed; the first failed Firefox sign-in was not diagnosed.
+
 ### A 90-second walkthrough after setup
 
 | Time | Action | What to look for |
@@ -36,6 +38,18 @@ CareLoop keeps the original words, asks the mother to clarify and leaves the dos
 | 80–90 s | Show the Studio project history and GitHub branch alongside the live app. | Explain where the original prototype was built and where the server runs. |
 
 **Try to break it.** In **Safety lab**, run all three Spanish traps and check the false-confirmation count. Reset the tests. For the threshold experiment, use a fresh medication in simulated mode, load the fictional clear label, change one score to 84 and apply it. Repeat at 85. The lab cannot change real OCR scores.
+
+### Live Firefox checks before submission
+
+The following observations were reported from the hosted demo on 26 December 2026. They describe the deployment tested then, **not verification of later source commits or redeployments**.
+
+| Observed | Still to verify on the final deployment |
+| --- | --- |
+| Clear label read as DEMO ALPHA / 1 UNIT / 08:00; covered amount stayed **Not read**; conflicting 08:00 and 19:00 times were not chosen. Reminder stayed blocked until explicit review of the clear result. | Confirm the revised OCR navigation opens the scanner with its own tab active; repeat clear, covered and conflicting samples after deployment. |
+| Negative and uncertain replies remained unconfirmed. “Creo que sí”, “I think I took it” and “أعتقد أنني تناولته” requested clarification and retained the original reply. Explicit button reporting created a dated history entry. Arabic layout used RTL. | Complete the family invitation and caregiver refresh, including revocation; exercise Safety Lab, profile and the 84/85 boundary on the final deployment. |
+| UTC reminder setup required time-zone confirmation, and scheduling then disabling worked. Blank recipient and missing consent prevented an invitation. | Test an actual due alert and device speech/microphone separately. Browser and device support may vary. |
+
+The previous **Review label** and **Scan label** tabs both displayed the OCR screen for an OCR label. The source now routes label-review links to the scanner and shows one active scanner tab in that state. This UI correction and the autofill warning require a fresh hosted deployment and Firefox recheck.
 
 ## Decision rules
 

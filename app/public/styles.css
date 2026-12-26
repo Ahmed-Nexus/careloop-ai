@@ -50,9 +50,10 @@ main{min-width:0}
 .hero-mark{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:#c7eddb;color:#0c6153;font-size:2.1rem}
 .hero-feature{display:flex;align-items:center;gap:12px;font-size:.95rem}
 .hero-dot{min-width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#ffffff20;color:#c7eddb}
-.auth-card{padding:clamp(22px,4vw,50px);display:flex;align-items:center;background:white}
+.auth-card{padding:clamp(22px,4vw,50px);display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:16px;background:white}
 .auth-card .panel{padding:0;background:transparent;box-shadow:none;border:0;width:100%}
 .auth-card h2{font-size:1.75rem}
+.autofill-warning{border:1px solid #eed9a5;border-radius:12px;padding:12px 14px;background:#fff3d8;color:#684a14;font-size:.88rem;line-height:1.45}
 .auth-switch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.91rem;color:var(--muted)}
 .access-help{border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:#f3f8f4}
 .access-help summary{cursor:pointer;color:var(--forest);font-weight:720;min-height:44px;display:flex;align-items:center}

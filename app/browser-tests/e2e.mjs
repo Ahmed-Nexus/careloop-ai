@@ -197,6 +197,10 @@ try{
  assert.equal(await patient.locator('.ocr-fields .ocr-field').count(),3);
  assert.match(await patient.locator('.ocr-fields').innerText(),/DEMO ALPHA/);
  await photo(patient,'13-desktop-real-ocr-before-review');
+ await nav(patient,'reminders');await click(patient,'openOcr');
+ assert.equal(await action(patient,'nav-ocr').getAttribute('aria-current'),'page');
+ assert.equal(await action(patient,'nav-review').count(),0);
+ await field(patient,'ocrReviewed').waitFor();
  await nav(patient,'today');assert.equal(await action(patient,'taken').count(),0);
  await nav(patient,'lab');assert.equal(await action(patient,'applyScores').count(),0);
  await nav(patient,'ocr');await field(patient,'ocrReviewed').check();await click(patient,'approveOcr');
