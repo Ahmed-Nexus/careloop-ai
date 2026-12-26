@@ -165,6 +165,7 @@ function authScreen(){
      catch(e){if(e.message==='verify_first'){state.verification={email};state.auth='verify';render();}throw e;}}
    },register?'signUp':'signIn'),
    el('div','auth-switch',tr(register?'accountExists':'noAccount'),button(register?'signIn':'signUp',()=>{state.auth=register?'signin':'signup';render();},'text-button')),
+   state.hostedDemo&&!register?el('details','access-help',tag('summary',{},tr('lostAccess')),hint('lostAccessHelp')):null,
    !register?button('verify',()=>{state.auth='verify';render();},'text-button'):null);
  }
  return el('div','auth-grid',hero,el('div','auth-card',card));

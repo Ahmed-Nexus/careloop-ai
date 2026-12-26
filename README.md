@@ -22,6 +22,8 @@ CareLoop keeps the original words, asks the mother to clarify and leaves the dos
 2. Choose **Open test mailbox**, enter the same test credentials and verify the account. Sign in, select **Patient**, enter a fictional display name and acknowledge the privacy notice. No real email is sent.
 3. For the family view, repeat in a separate browser profile or private window using another address. Select **Family caregiver**. In the patient's **Family connections**, enter that address, review the scope, consent and select **Generate one-time invitation**. Accept the code in the family account. Keep codes and passwords off camera.
 
+**Forgot the demo email or password?** The prototype has no password reset or account recovery. Passwords are stored as hashes and cannot be read back. If your browser saved the credentials, check its password manager. Otherwise, create a new account with a different fictional `@example.test` address and a new throwaway password of at least 12 characters. Use **Open test mailbox** with those same credentials to verify the new account. The old account's demo data does not transfer. Do not use a real email address, a real prescription or a reused password.
+
 ### A 90-second walkthrough after setup
 
 | Time | Action | What to look for |
