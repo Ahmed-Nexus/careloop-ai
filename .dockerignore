@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!app/
+!app/package.json
+!app/public/
+!app/public/**
+!app/src/
+!app/src/**

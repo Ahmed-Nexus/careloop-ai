@@ -1,0 +1,8 @@
+{
+  "name": "careloop-ai",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {"start": "node src/server.js", "test": "node --test test/*.test.js", "check": "node --check src/server.js && node --check src/safety.js && node --check src/ocr.js && node --check src/reminders.js && node --check public/app.js && node --check public/i18n.js"}
+}

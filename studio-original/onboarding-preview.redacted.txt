@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareLoop AI — Aperçu : connexion, rôle et tableau de bord</title>
+<style>
+    /* APERÇU — Authentification SIMULÉE (comptes fictifs en mémoire).
+       Une vraie authentification exige un backend / IdP (NIST SP 800-63, OWASP). */
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: #FBF8F3;
+        color: #080D2D;
+        line-height: 1.5;
+    }
+    [dir="rtl"] { text-align: right; }
+    .demo-banner {
+        background: #F9E3AE; color: #4a3400;
+        text-align: center; padding: 10px 14px;
+        font-weight: 700; font-size: 0.85rem;
+    }
+    .shell { max-width: 720px; margin: 0 auto; padding: 20px; }
+    .shell.wide { max-width: 980px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .brand-row h1 { font-size: 1.3rem; margin: 0; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+        background: #fff; border-radius: 20px;
+        box-shadow: 0 8px 24px rgba(8,13,45,0.08);
+        padding: 24px; margin-bottom: 16px;
+    }
+    .card.teal {
+        background: linear-gradient(160deg,#004744,#006861);
+        color: #fff;
+    }
+    h2 { margin: 0 0 6px; font-size: 1.4rem; }
+    .subtitle { color: #5a6b7d; margin: 0 0 16px; }
+    .card.teal .subtitle { color: #d6f5e8; }
+    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .lang-option {
+        border: 2px solid #d8d2c6; background: #fff; border-radius: 14px;
+        padding: 16px; font: inherit; font-weight: 700; cursor: pointer; color: #080D2D;
+    }
+    .lang-option[aria-pressed="true"] { border-color: #006861; background: #e6f4f2; color: #004744; }
+    .btn {
+        border: none; color: #fff; background: #006861; border-radius: 10px;
+        cursor: pointer; font: inherit; font-weight: 700; padding: 12px 18px;
+    }
+    .btn:hover { background: #004744; }
+    .btn.block { width: 100%; }
+    .btn[disabled] { opacity: .5; cursor: not-allowed; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid #eee5d8; }
+    .tab-btn {
+        background: none; border: none; color: #5a6b7d; font: inherit;
+        font-weight: 700; padding: 10px 6px; cursor: pointer;
+        border-bottom: 3px solid transparent; margin-bottom: -2px;
+    }
+    .tab-btn[aria-selected="true"] { color: #004744; border-bottom-color: #006861; }
+    form { display: flex; flex-direction: column; gap: 12px; }
+    label { font-weight: 700; font-size: .92rem; }
+    input, select {
+        width: 100%; padding: 12px; border-radius: 10px;
+        border: 1px solid #d8d2c6; font: inherit;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .checkbox-field { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .checkbox-field input { width: 18px; height: 18px; }
+    .error-text { color: #a23b2e; font-weight: 700; font-size: .88rem; min-height: 1.2em; }
+    .hint-box {
+        background: #eef7f3; border-radius: 12px; padding: 12px 14px;
+        font-size: .85rem; color: #004744; margin-bottom: 14px;
+        white-space: pre-line;
+    }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+    .role-card {
+        border: 2px solid #d8d2c6; border-radius: 18px; padding: 20px;
+        text-align: center; cursor: pointer; background: #fff; font: inherit; color: #080D2D;
+    }
+    .role-card[aria-pressed="true"] { border-color: #006861; background: #e6f4f2; }
+    .role-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 4px; }
+    .role-desc { font-size: .85rem; color: #5a6b7d; }
+    .status-pill {
+        display: inline-block; padding: 6px 14px; border-radius: 999px;
+        font-weight: 700; font-size: .85rem;
+    }
+    .status-pill.stop { background: #F9E3AE; color: #854100; }
+    .status-pill.ok { background: #D6F5E8; color: #004744; }
+    .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .topbar .spacer { margin-inline-start: auto; }
+    .lang-switch-mini { display: flex; gap: 6px; }
+    .lang-switch-mini button {
+        background: none; border: 1px solid #d8d2c6; border-radius: 8px;
+        padding: 6px 10px; font: inherit; font-weight: 700; cursor: pointer; color: #080D2D;
+    }
+    .lang-switch-mini button[aria-pressed="true"] { background: #006861; color: #fff; border-color: #006861; }
+    .note-banner {
+        background: #eef2ff; color: #26407a; border-radius: 10px;
+        padding: 10px 14px; font-size: .85rem; margin-bottom: 16px;
+    }
+    .locked-panel {
+        background: #faf3f3; border: 2px dashed #d9a9a9;
+        border-radius: 16px; padding: 20px; text-align: center;
+    }
+    .history-list { list-style: none; padding: 0; margin: 10px 0 0; border-inline-start: 3px solid #17C3A6; }
+    .history-list li { margin-bottom: 10px; padding-inline-start: 14px; font-size: .9rem; }
+    .summary-row {
+        display: flex; justify-content: space-between; padding: 8px 0;
+        border-bottom: 1px solid #eee5d8; font-size: .9rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    @media (max-width: 560px) {
+        .lang-grid, .role-grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+
+<div class="demo-banner" id="demoBanner">
+    DÉMO — Authentification simulée. N'utilisez jamais de vraies informations personnelles.
+</div>
+
+<div class="shell" id="appShell">
+    <div class="brand-row">
+        <span aria-hidden="true">
+            <svg width="30" height="26" viewBox="0 0 34 30" fill="none">
+                <path d="M17 27C17 27 3 18.5 3 9.8C3 5.5 6.4 2.5 10.2 2.5C13 2.5 15.6 4.2 17 6.6C18.4 4.2 21 2.5 23.8 2.5C27.6 2.5 31 5.5 31 9.8C31 18.5 17 27 17 27Z" fill="#D6F5E8"/>
+                <path d="M13 13.5L15.5 16L21 10.5" stroke="#00B389" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+        </span>
+        <h1>CareLoop AI</h1>
+    </div>
+
+    <!-- ÉTAPE 1 : LANGUE -->
+    <section class="view active" id="view-language">
+        <div class="card">
+            <h2 id="langTitle">Choisissez votre langue</h2>
+            <p class="subtitle" id="langSubtitle">Choose your language</p>
+            <div class="lang-grid" id="langGrid">
+                <button class="lang-option" data-lang="fr" aria-pressed="false">Français</button>
+                <button class="lang-option" data-lang="en" aria-pressed="false">English</button>
+                <button class="lang-option" data-lang="es" aria-pressed="false">Español</button>
+                <button class="lang-option" data-lang="ar" aria-pressed="false">العربية</button>
+            </div>
+            <div style="margin-top:20px;">
+                <button class="btn block" id="langContinueBtn" disabled>Continuer</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ÉTAPE 2 : AUTHENTIFICATION (SIMULÉE) -->
+    <section class="view" id="view-auth">
+        <div class="card">
+            <h2 id="authTitle">Accédez à votre compte</h2>
+            <p class="subtitle" id="authSubtitle">Connexion simulée pour démonstration uniquement.</p>
+            <div class="hint-box" id="demoHintBox"></div>
+            <div class="tabs" role="tablist">
+                <button class="tab-btn" id="tabSignIn" aria-selected="true">Se connecter</button>
+                <button class="tab-btn" id="tabSignUp" aria-selected="false">Créer un compte</button>
+            </div>
+            <form id="signInForm" novalidate>
+                <div class="field">
+                    <label for="siEmail" id="lblSiEmail">Adresse courriel</label>
+                    <input type="email" id="siEmail" autocomplete="username">
+                </div>
+                <div class="field">
+                    <label for="siPassword" id="lblSiPassword">Mot de passe</label>
+                    <input type="password" id="siPassword" autocomplete="current-password">
+                </div>
+                <p class="error-text" id="signInError"></p>
+                <button type="submit" class="btn block">Se connecter</button>
+            </form>
+            <form id="signUpForm" novalidate style="display:none;">
+                <div class="field">
+                    <label for="suName" id="lblSuName">Nom d'affichage</label>
+                    <input type="text" id="suName">
+                </div>
+                <div class="field">
+                    <label for="suEmail" id="lblSuEmail">Adresse courriel</label>
+                    <input type="email" id="suEmail">
+                </div>
+                <div class="field">
+                    <label for="suPassword" id="lblSuPassword">Mot de passe</label>
+                    <input type="password" id="suPassword" autocomplete="new-password">
+                </div>
+                <div class="field">
+                    <label for="suPasswordConfirm" id="lblSuPasswordConfirm">Confirmer le mot de passe</label>
+                    <input type="password" id="suPasswordConfirm" autocomplete="new-password">
+                </div>
+                <div class="field">
+                    <label for="suRole" id="lblSuRole">Rôle</label>
+                    <select id="suRole">
+                        <option value="patient" id="optPatient">Utilisateur / Patient</option>
+                        <option value="family" id="optFamily">Membre de la famille / Surveillant</option>
+                    </select>
+                </div>
+                <p class="error-text" id="signUpError"></p>
+                <button type="submit" class="btn block">Créer un compte</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ÉTAPE 3 : RÔLE (confirmation après connexion) -->
+    <section class="view" id="view-role">
+        <div class="card">
+            <h2 id="roleTitle">Qui êtes-vous ?</h2>
+            <p class="subtitle" id="roleSubtitle">Choisissez votre rôle pour personnaliser votre tableau de bord.</p>
+            <div class="role-grid">
+                <button class="role-card" data-role="patient" aria-pressed="false">
+                    <div class="role-title" id="roleTitlePatient">Utilisateur / Patient</div>
+                    <div class="role-desc" id="roleDescPatient">Je gère mes propres rappels et réponses.</div>
+                </button>
+                <button class="role-card" data-role="family" aria-pressed="false">
+                    <div class="role-title" id="roleTitleFamily">Membre de la famille / Surveillant</div>
+                    <div class="role-desc" id="roleDescFamily">Je suis informé des réponses d'un proche.</div>
+                </button>
+            </div>
+            <div style="margin-top:20px;">
+                <button class="btn block" id="roleContinueBtn" disabled>Continuer</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ÉTAPE 4 : PROFIL -->
+    <section class="view" id="view-profile">
+        <div class="card">
+            <h2 id="profileTitle">Complétez votre profil</h2>
+            <p class="subtitle" id="profileSubtitle">Ces informations personnalisent votre expérience.</p>
+            <form id="profileForm">
+                <div class="field">
+                    <label for="profileName" id="lblProfileName">Nom d'affichage</label>
+                    <input type="text" id="profileName">
+                </div>
+                <div class="field">
+                    <label for="profileLang" id="lblProfileLang">Langue préférée</label>
+                    <select id="profileLang">
+                        <option value="fr">Français</option>
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                        <option value="ar">العربية</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label id="lblCommPrefs">Préférences de communication</label>
+                    <div class="checkbox-field">
+                        <input type="checkbox" id="prefVoice" checked>
+                        <label for="prefVoice" id="lblPrefVoice">Rappels vocaux activés</label>
+                    </div>
+                    <div class="checkbox-field">
+                        <input type="checkbox" id="prefPush" checked>
+                        <label for="prefPush" id="lblPrefPush">Notifications sur l'appareil</label>
+                    </div>
+                    <div class="checkbox-field">
+                        <input type="checkbox" id="prefDaily">
+                        <label for="prefDaily" id="lblPrefDaily">Résumé quotidien par courriel</label>
+                    </div>
+                </div>
+                <div id="familyAuthBlock" style="display:none;">
+                    <div class="note-banner" id="familyAuthNote">
+                        Un accès au tableau de bord familial nécessite l'autorisation du patient.
+                    </div>
+                    <div class="field">
+                        <label for="invitationCode" id="lblInvitationCode">Code d'invitation du patient (démo : DEMO-1234)</label>
+                        <input type="text" id="invitationCode" placeholder="DEMO-1234">
+                    </div>
+                    <p class="error-text" id="authCodeStatus"></p>
+                </div>
+                <button type="submit" class="btn block" style="margin-top:10px;" id="profileSubmitBtn">Accéder au tableau de bord</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- DASHBOARD PATIENT -->
+    <section class="view" id="view-dashboard-patient">
+        <header class="topbar">
+            <strong id="patientDashTitle">Tableau de bord — Patient</strong>
+            <div class="spacer"></div>
+            <div class="lang-switch-mini" id="patientLangSwitch">
+                <button data-lang="fr" aria-pressed="false">FR</button>
+                <button data-lang="en" aria-pressed="false">EN</button>
+                <button data-lang="es" aria-pressed="false">ES</button>
+                <button data-lang="ar" aria-pressed="false">AR</button>
+            </div>
+            <button class="btn" id="patientLogoutBtn">Déconnexion</button>
+        </header>
+        <div class="card teal">
+            <h2 id="patientWelcome">Bonjour</h2>
+            <p class="subtitle" id="patientWelcomeSub">Voici votre résumé du jour.</p>
+            <div id="patientCheckinStatus" class="status-pill stop">En attente de réponse</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;">
+                <button class="btn" id="patientBtnTaken">Pris</button>
+                <button class="btn" id="patientBtnLater">Plus tard</button>
+                <button class="btn" id="patientBtnNotYet">Pas encore</button>
+            </div>
+        </div>
+        <div class="card">
+            <h2 id="patientPrefsTitle">Préférences de communication</h2>
+            <div class="summary-row"><span id="patientPrefVoiceLabel">Rappels vocaux</span><span id="patientPrefVoiceValue">Activés</span></div>
+            <div class="summary-row"><span id="patientPrefPushLabel">Notifications</span><span id="patientPrefPushValue">Activées</span></div>
+            <div class="summary-row"><span id="patientPrefDailyLabel">Résumé quotidien</span><span id="patientPrefDailyValue">Désactivé</span></div>
+        </div>
+        <div class="card">
+            <p class="subtitle" id="patientSafetyNote" style="margin:0;">Donnée de démonstration uniquement · Aucune information médicale réelle.</p>
+        </div>
+    </section>
+
+    <!-- DASHBOARD AIDANT (toujours EN / LTR) -->
+    <section class="view" id="view-dashboard-family" lang="en" dir="ltr">
+        <header class="topbar">
+            <strong>Caregiver dashboard</strong>
+            <div class="spacer"></div>
+            <button class="btn" id="familyLogoutBtn">Log out</button>
+        </header>
+        <div class="note-banner">
+            This caregiver view is always shown in English and left-to-right, regardless of the language chosen at sign-in.
+        </div>
+        <div class="card" id="familyLockedPanel">
+            <div class="locked-panel">
+                <h2 style="margin-top:0;">Awaiting patient authorization</h2>
+                <p>Enter the invitation code shared by the patient (demo: DEMO-1234).</p>
+                <div class="field" style="max-width:280px;margin:0 auto 10px;">
+                    <input type="text" id="familyRetryCode" placeholder="DEMO-1234">
+                </div>
+                <button class="btn" id="familyRetryBtn">Validate code</button>
+                <p class="error-text" id="familyRetryStatus"></p>
+            </div>
+        </div>
+        <div id="familyAuthorizedPanel" style="display:none;">
+            <div class="card teal">
+                <h2>Patient status</h2>
+                <p class="subtitle">Elena · Madrid demo time</p>
+                <div id="familyStatusPill" class="status-pill stop">STOP · Clarification requested · Intake unconfirmed</div>
+            </div>
+            <div class="card">
+                <h2>Clarification history</h2>
+                <ul class="history-list" id="familyHistoryList"></ul>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+"use strict";
+
+// ================= APERÇU : authentification SIMULÉE =================
+// Comptes fictifs en mémoire uniquement. Aucune donnée réelle.
+// Une vraie authentification exige un backend / IdP sécurisé.
+
+var DEMO_INVITATION_CODE = "DEMO-1234";
+var demoUsers = [
+    { email: "patient@example.test", password: "[demo password removed]", displayName: "Elena (Démo)", role: "patient" },
+    { email: "family@example.test", password: "[demo password removed]", displayName: "Sofia (Démo)", role: "family" }
+];
+
+// ============ SOURCE UNIQUE DE VÉRITÉ (état sémantique) ============
+// Un changement de langue ne mute QUE "language" — jamais le reste.
+var appState = {
+    language: "fr",
+    currentUser: null,          // { email, displayName }
+    role: null,                 // "patient" | "family"
+    profile: {
+        displayName: "",
+        preferredLanguage: "fr",
+        prefVoice: true,
+        prefPush: true,
+        prefDaily: false
+    },
+    familyAuthorizationStatus: "none",  // "none" | "pending" | "authorized"
+    checkinHistory: [],                  // événements immuables (texte original + langue)
+    patientCheckinState: "waiting"       // "waiting" | "taken" | "later" | "notyet"
+};
+
+// ============================ TRADUCTIONS ============================
+var T = {
+    fr: {
+        langTitle: "Choisissez votre langue", langSubtitle: "Choisissez la langue de votre interface.",
+        langContinue: "Continuer", authTitle: "Accédez à votre compte",
+        authSubtitle: "Connexion simulée pour démonstration uniquement.",
+        demoHint: "Comptes de démonstration — mot de passe : [demo password removed]\n• patient@example.test (patient)\n• family@example.test (famille)",
+        tabSignIn: "Se connecter", tabSignUp: "Créer un compte",
+        lblSiEmail: "Adresse courriel", lblSiPassword: "Mot de passe",
+        lblSuName: "Nom d'affichage", lblSuEmail: "Adresse courriel",
+        lblSuPassword: "Mot de passe", lblSuPasswordConfirm: "Confirmer le mot de passe",
+        lblSuRole: "Rôle", optPatient: "Utilisateur / Patient", optFamily: "Membre de la famille / Surveillant",
+        signUpSubmit: "Créer un compte",
+        errEmailInvalid: "Adresse courriel invalide.", errPasswordShort: "Le mot de passe doit contenir au moins 8 caractères.",
+        errPasswordMismatch: "Les mots de passe ne correspondent pas.", errUserExists: "Un compte existe déjà avec cette adresse.",
+        errInvalidCredentials: "Identifiants incorrects.", errNameRequired: "Le nom d'affichage est requis.",
+        roleTitle: "Qui êtes-vous ?", roleSubtitle: "Choisissez votre rôle pour personnaliser votre tableau de bord.",
+        roleTitlePatient: "Utilisateur / Patient", roleDescPatient: "Je gère mes propres rappels et réponses.",
+        roleTitleFamily: "Membre de la famille / Surveillant", roleDescFamily: "Je suis informé des réponses d'un proche.",
+        roleContinue: "Continuer", profileTitle: "Complétez votre profil",
+        profileSubtitle: "Ces informations personnalisent votre expérience.",
+        lblProfileName: "Nom d'affichage", lblProfileLang: "Langue préférée",
+        lblCommPrefs: "Préférences de communication", lblPrefVoice: "Rappels vocaux activés",
+        lblPrefPush: "Notifications sur l'appareil", lblPrefDaily: "Résumé quotidien par courriel",
+        familyAuthNote: "Un accès au tableau de bord familial nécessite l'autorisation du patient.",
+        lblInvitationCode: "Code d'invitation du patient (démo : DEMO-1234)",
+        profileSubmitBtn: "Accéder au tableau de bord",
+        authCodeValid: "Code valide — accès autorisé.", authCodeInvalid: "Code invalide.",
+        patientDashTitle: "Tableau de bord — Patient", patientWelcomePrefix: "Bonjour, ",
+        patientWelcomeSub: "Voici votre résumé du jour.",
+        checkinWaiting: "En attente de réponse", checkinTaken: "Pris · confirmé",
+        checkinLater: "Je le prendrai plus tard", checkinNotYet: "Pas encore pris",
+        btnTaken: "Pris", btnLater: "Plus tard", btnNotYet: "Pas encore",
+        patientPrefsTitle: "Préférences de communication",
+        patientPrefVoiceLabel: "Rappels vocaux", patientPrefPushLabel: "Notifications", patientPrefDailyLabel: "Résumé quotidien",
+        valOn: "Activé(s)", valOff: "Désactivé(s)",
+        patientSafetyNote: "Donnée de démonstration uniquement · Aucune information médicale réelle.",
+        logout: "Déconnexion", errNameRequiredProfile: "Veuillez indiquer un nom d'affichage."
+    },
+    en: {
+        langTitle: "Choose your language", langSubtitle: "Choose the language of your interface.",
+        langContinue: "Continue", authTitle: "Access your account",
+        authSubtitle: "Simulated sign-in for demonstration purposes only.",
+        demoHint: "Demo accounts — password: [demo password removed]\n• patient@example.test (patient)\n• family@example.test (family)",
+        tabSignIn: "Sign in", tabSignUp: "Create account",
+        lblSiEmail: "Email address", lblSiPassword: "Password",
+        lblSuName: "Display name", lblSuEmail: "Email address",
+        lblSuPassword: "Password", lblSuPasswordConfirm: "Confirm password",
+        lblSuRole: "Role", optPatient: "User / Patient", optFamily: "Family member / Caregiver",
+        signUpSubmit: "Create account",
+        errEmailInvalid: "Invalid email address.", errPasswordShort: "Password must be at least 8 characters.",
+        errPasswordMismatch: "Passwords do not match.", errUserExists: "An account already exists with this email.",
+        errInvalidCredentials: "Incorrect credentials.", errNameRequired: "Display name is required.",
+        roleTitle: "Who are you ?", roleSubtitle: "Choose your role to personalize your dashboard.",
+        roleTitlePatient: "User / Patient", roleDescPatient: "I manage my own reminders and responses.",
+        roleTitleFamily: "Family member / Caregiver", roleDescFamily: "I am informed of a loved one's responses.",
+        roleContinue: "Continue", profileTitle: "Complete your profile",
+        profileSubtitle: "This information personalizes your experience.",
+        lblProfileName: "Display name", lblProfileLang: "Preferred language",
+        lblCommPrefs: "Communication preferences", lblPrefVoice: "Voice reminders enabled",
+        lblPrefPush: "Device notifications", lblPrefDaily: "Daily email summary",
+        familyAuthNote: "Access to the family dashboard requires patient authorization.",
+        lblInvitationCode: "Patient invitation code (demo: DEMO-1234)",
+        profileSubmitBtn: "Go to dashboard",
+        authCodeValid: "Valid code — access authorized.", authCodeInvalid: "Invalid code.",
+        patientDashTitle: "Dashboard — Patient", patientWelcomePrefix: "Hello, ",
+        patientWelcomeSub: "Here is your summary for today.",
+        checkinWaiting: "Awaiting response", checkinTaken: "Taken · confirmed",
+        checkinLater: "I'll take it later", checkinNotYet: "Not taken yet",
+        btnTaken: "Taken", btnLater: "Later", btnNotYet: "Not yet",
+        patientPrefsTitle: "Communication preferences",
+        patientPrefVoiceLabel: "Voice reminders", patientPrefPushLabel: "Notifications", patientPrefDailyLabel: "Daily summary",
+        valOn: "Enabled", valOff: "Disabled",
+        patientSafetyNote: "Demo data only · No real medical information.",
+        logout: "Log out", errNameRequiredProfile: "Please provide a display name."
+    },
+    es: {
+        langTitle: "Elige tu idioma", langSubtitle: "Elige el idioma de tu interfaz.",
+        langContinue: "Continuar", authTitle: "Accede a tu cuenta",
+        authSubtitle: "Inicio de sesión simulado solo para demostración.",
+        demoHint: "Cuentas de demostración — contraseña: [demo password removed]\n• patient@example.test (paciente)\n• family@example.test (familia)",
+        tabSignIn: "Iniciar sesión", tabSignUp: "Crear cuenta",
+        lblSiEmail: "Correo electrónico", lblSiPassword: "Contraseña",
+        lblSuName: "Nombre para mostrar", lblSuEmail: "Correo electrónico",
+        lblSuPassword: "Contraseña", lblSuPasswordConfirm: "Confirmar contraseña",
+        lblSuRole: "Rol", optPatient: "Usuario / Paciente", optFamily: "Familiar / Cuidador",
+        signUpSubmit: "Crear cuenta",
+        errEmailInvalid: "Correo electrónico no válido.", errPasswordShort: "La contraseña debe tener al menos 8 caracteres.",
+        errPasswordMismatch: "Las contraseñas no coinciden.", errUserExists: "Ya existe una cuenta con este correo.",
+        errInvalidCredentials: "Credenciales incorrectas.", errNameRequired: "El nombre para mostrar es obligatorio.",
+        roleTitle: "¿Quién eres?", roleSubtitle: "Elige tu rol para personalizar tu panel.",
+        roleTitlePatient: "Usuario / Paciente", roleDescPatient: "Gestiono mis propios recordatorios y respuestas.",
+        roleTitleFamily: "Familiar / Cuidador", roleDescFamily: "Me informan de las respuestas de un ser querido.",
+        roleContinue: "Continuar", profileTitle: "Completa tu perfil",
+        profileSubtitle: "Esta información personaliza tu experiencia.",
+        lblProfileName: "Nombre para mostrar", lblProfileLang: "Idioma preferido",
+        lblCommPrefs: "Preferencias de comunicación", lblPrefVoice: "Recordatorios de voz activados",
+        lblPrefPush: "Notificaciones del dispositivo", lblPrefDaily: "Resumen diario por correo",
+        familyAuthNote: "El acceso al panel familiar requiere autorización del paciente.",
+        lblInvitationCode: "Código de invitación del paciente (demo: DEMO-1234)",
+        profileSubmitBtn: "Ir al panel",
+        authCodeValid: "Código válido — acceso autorizado.", authCodeInvalid: "Código no válido.",
+        patientDashTitle: "Panel — Paciente", patientWelcomePrefix: "Hola, ",
+        patientWelcomeSub: "Este es tu resumen de hoy.",
+        checkinWaiting: "Esperando respuesta", checkinTaken: "Tomado · confirmado",
+        checkinLater: "Lo tomaré luego", checkinNotYet: "Todavía no tomado",
+        btnTaken: "Tomado", btnLater: "Luego", btnNotYet: "Todavía no",
+        patientPrefsTitle: "Preferencias de comunicación",
+        patientPrefVoiceLabel: "Recordatorios de voz", patientPrefPushLabel: "Notificaciones", patientPrefDailyLabel: "Resumen diario",
+        valOn: "Activado(s)", valOff: "Desactivado(s)",
+        patientSafetyNote: "Datos de demostración únicamente · Sin información médica real.",
+        logout: "Cerrar sesión", errNameRequiredProfile: "Por favor indica un nombre para mostrar."
+    },
+    ar: {
+        langTitle: "اختر لغتك", langSubtitle: "اختر لغة واجهتك.",
+        langContinue: "متابعة", authTitle: "ادخل إلى حسابك",
+        authSubtitle: "تسجيل دخول تجريبي لأغراض العرض فقط.",
+        demoHint: "حسابات تجريبية — كلمة المرور: [demo password removed]\n• patient@example.test (مريض)\n• family@example.test (عائلة)",
+        tabSignIn: "تسجيل الدخول", tabSignUp: "إنشاء حساب",
+        lblSiEmail: "البريد الإلكتروني", lblSiPassword: "كلمة المرور",
+        lblSuName: "الاسم المعروض", lblSuEmail: "البريد الإلكتروني",
+        lblSuPassword: "كلمة المرور", lblSuPasswordConfirm: "تأكيد كلمة المرور",
+        lblSuRole: "الدور", optPatient: "مستخدم / مريض", optFamily: "فرد من العائلة / مراقب",
+        signUpSubmit: "إنشاء حساب",
+        errEmailInvalid: "عنوان بريد إلكتروني غير صالح.", errPasswordShort: "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+        errPasswordMismatch: "كلمتا المرور غير متطابقتين.", errUserExists: "يوجد حساب بهذا البريد الإلكتروني بالفعل.",
+        errInvalidCredentials: "بيانات الدخول غير صحيحة.", errNameRequired: "الاسم المعروض مطلوب.",
+        roleTitle: "من أنت؟", roleSubtitle: "اختر دورك لتخصيص لوحة التحكم الخاصة بك.",
+        roleTitlePatient: "مستخدم / مريض", roleDescPatient: "أدير تذكيراتي وردودي بنفسي.",
+        roleTitleFamily: "فرد من العائلة / مراقب", roleDescFamily: "يتم إعلامي بردود أحد أفراد العائلة.",
+        roleContinue: "متابعة", profileTitle: "أكمل ملفك الشخصي",
+        profileSubtitle: "تساعد هذه المعلومات على تخصيص تجربتك.",
+        lblProfileName: "الاسم المعروض", lblProfileLang: "اللغة المفضلة",
+        lblCommPrefs: "تفضيلات التواصل", lblPrefVoice: "تفعيل التذكيرات الصوتية",
+        lblPrefPush: "إشعارات الجهاز", lblPrefDaily: "ملخص يومي عبر البريد الإلكتروني",
+        familyAuthNote: "يتطلب الوصول إلى لوحة العائلة إذن المريض.",
+        lblInvitationCode: "رمز دعوة المريض (تجريبي: DEMO-1234)",
+        profileSubmitBtn: "الذهاب إلى لوحة التحكم",
+        authCodeValid: "رمز صحيح — تم الإذن بالوصول.", authCodeInvalid: "رمز غير صحيح.",
+        patientDashTitle: "لوحة التحكم — المريض", patientWelcomePrefix: "مرحبًا، ",
+        patientWelcomeSub: "هذا ملخصك لهذا اليوم.",
+        checkinWaiting: "في انتظار الإجابة", checkinTaken: "تم التناول · مؤكد",
+        checkinLater: "سأتناوله لاحقًا", checkinNotYet: "لم يتم تناوله بعد",
+        btnTaken: "تم", btnLater: "لاحقًا", btnNotYet: "ليس بعد",
+        patientPrefsTitle: "تفضيلات التواصل",
+        patientPrefVoiceLabel: "التذكيرات الصوتية", patientPrefPushLabel: "الإشعارات", patientPrefDailyLabel: "الملخص اليومي",
+        valOn: "مفعّل", valOff: "غير مفعّل",
+        patientSafetyNote: "بيانات تجريبية فقط · لا توجد معلومات طبية حقيقية.",
+        logout: "تسجيل الخروج", errNameRequiredProfile: "يرجى إدخال اسم معروض."
+    }
+};
+
+// Réponses préréglées du patient, par langue (phrases de confiance exactes).
+var PRESET_REPLIES = {
+    fr: { taken: "Oui, je l'ai pris", later: "Je le prendrai plus tard", notYet: "Non, je ne l'ai pas encore pris" },
+    en: { taken: "Yes, I've taken it", later: "I'll take it later", notYet: "No, I haven't taken it yet" },
+    es: { taken: "Sí, ya lo he tomado", later: "Lo tomaré luego", notYet: "No, todavía no lo he tomado" },
+    ar: { taken: "نعم، لقد تناولت الدواء", later: "سأتناوله لاحقًا", notYet: "لا، لم أتناوله بعد" }
+};
+
+// ==================== UTILITAIRES ====================
+var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(value) { return EMAIL_PATTERN.test(value.trim()); }
+
+function showView(viewId) {
+    document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+    document.getElementById(viewId).classList.add("active");
+}
+
+function findUserByEmail(email) {
+    for (var i = 0; i < demoUsers.length; i++) {
+        if (demoUsers[i].email.toLowerCase() === email.trim().toLowerCase()) return demoUsers[i];
+    }
+    return null;
+}
+
+// ==================== RENDU (lecture seule de l'état) ====================
+function applySharedLanguage(lang) {
+    var dict = T[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+    document.getElementById("langTitle").textContent = dict.langTitle;
+    document.getElementById("langSubtitle").textContent = dict.langSubtitle;
+    document.getElementById("langContinueBtn").textContent = dict.langContinue;
+    document.getElementById("authTitle").textContent = dict.authTitle;
+    document.getElementById("authSubtitle").textContent = dict.authSubtitle;
+    document.getElementById("demoHintBox").textContent = dict.demoHint;
+    document.getElementById("tabSignIn").textContent = dict.tabSignIn;
+    document.getElementById("tabSignUp").textContent = dict.tabSignUp;
+    document.getElementById("lblSiEmail").textContent = dict.lblSiEmail;
+    document.getElementById("lblSiPassword").textContent = dict.lblSiPassword;
+    document.getElementById("lblSuName").textContent = dict.lblSuName;
+    document.getElementById("lblSuEmail").textContent = dict.lblSuEmail;
+    document.getElementById("lblSuPassword").textContent = dict.lblSuPassword;
+    document.getElementById("lblSuPasswordConfirm").textContent = dict.lblSuPasswordConfirm;
+    document.getElementById("lblSuRole").textContent = dict.lblSuRole;
+    document.getElementById("optPatient").textContent = dict.optPatient;
+    document.getElementById("optFamily").textContent = dict.optFamily;
+    document.getElementById("roleTitle").textContent = dict.roleTitle;
+    document.getElementById("roleSubtitle").textContent = dict.roleSubtitle;
+    document.getElementById("roleTitlePatient").textContent = dict.roleTitlePatient;
+    document.getElementById("roleDescPatient").textContent = dict.roleDescPatient;
+    document.getElementById("roleTitleFamily").textContent = dict.roleTitleFamily;
+    document.getElementById("roleDescFamily").textContent = dict.roleDescFamily;
+    document.getElementById("roleContinueBtn").textContent = dict.roleContinue;
+    document.getElementById("profileTitle").textContent = dict.profileTitle;
+    document.getElementById("profileSubtitle").textContent = dict.profileSubtitle;
+    document.getElementById("lblProfileName").textContent = dict.lblProfileName;
+    document.getElementById("lblProfileLang").textContent = dict.lblProfileLang;
+    document.getElementById("lblCommPrefs").textContent = dict.lblCommPrefs;
+    document.getElementById("lblPrefVoice").textContent = dict.lblPrefVoice;
+    document.getElementById("lblPrefPush").textContent = dict.lblPrefPush;
+    document.getElementById("lblPrefDaily").textContent = dict.lblPrefDaily;
+    document.getElementById("familyAuthNote").textContent = dict.familyAuthNote;
+    document.getElementById("lblInvitationCode").textContent = dict.lblInvitationCode;
+    document.getElementById("profileSubmitBtn").textContent = dict.profileSubmitBtn;
+
+    document.querySelectorAll("#langGrid .lang-option").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    });
+}
+
+function applyPatientDashboardLanguage(lang) {
+    var dict = T[lang];
+    var panel = document.getElementById("view-dashboard-patient");
+    panel.lang = lang;
+    panel.dir = lang === "ar" ? "rtl" : "ltr";
+    panel.style.textAlign = lang === "ar" ? "right" : "left";
+
+    document.getElementById("patientDashTitle").textContent = dict.patientDashTitle;
+    document.getElementById("patientWelcome").textContent = dict.patientWelcomePrefix + appState.profile.displayName;
+    document.getElementById("patientWelcomeSub").textContent = dict.patientWelcomeSub;
+    document.getElementById("patientBtnTaken").textContent = dict.btnTaken;
+    document.getElementById("patientBtnLater").textContent = dict.btnLater;
+    document.getElementById("patientBtnNotYet").textContent = dict.btnNotYet;
+    document.getElementById("patientPrefsTitle").textContent = dict.patientPrefsTitle;
+    document.getElementById("patientPrefVoiceLabel").textContent = dict.patientPrefVoiceLabel;
+    document.getElementById("patientPrefPushLabel").textContent = dict.patientPrefPushLabel;
+    document.getElementById("patientPrefDailyLabel").textContent = dict.patientPrefDailyLabel;
+    document.getElementById("patientSafetyNote").textContent = dict.patientSafetyNote;
+    document.getElementById("patientLogoutBtn").textContent = dict.logout;
+
+    document.querySelectorAll("#patientLangSwitch button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    });
+
+    renderPatientCheckinStatus();
+    renderPatientPrefsSummary();
+}
+
+function renderPatientCheckinStatus() {
+    var dict = T[appState.language];
+    var el = document.getElementById("patientCheckinStatus");
+    el.classList.remove("stop", "ok");
+    switch (appState.patientCheckinState) {
+        case "taken": el.textContent = dict.checkinTaken; el.classList.add("ok"); break;
+        case "later": el.textContent = dict.checkinLater; el.classList.add("stop"); break;
+        case "notyet": el.textContent = dict.checkinNotYet; el.classList.add("stop"); break;
+        default: el.textContent = dict.checkinWaiting; el.classList.add("stop");
+    }
+}
+
+function renderPatientPrefsSummary() {
+    var dict = T[appState.language];
+    document.getElementById("patientPrefVoiceValue").textContent = appState.profile.prefVoice ? dict.valOn : dict.valOff;
+    document.getElementById("patientPrefPushValue").textContent = appState.profile.prefPush ? dict.valOn : dict.valOff;
+    document.getElementById("patientPrefDailyValue").textContent = appState.profile.prefDaily ? dict.valOn : dict.valOff;
+}
+
+function renderFamilyDashboard() {
+    // Dashboard aidant : toujours anglais / LTR.
+    var locked = document.getElementById("familyLockedPanel");
+    var authorized = document.getElementById("familyAuthorizedPanel");
+    var hasConfirmation = appState.checkinHistory.some(function (e) {
+        return e.type === "confirmation";
+    });
+    if (appState.familyAuthorizationStatus === "authorized") {
+        locked.style.display = "none";
+        authorized.style.display = "block";
+        var pill = document.getElementById("familyStatusPill");
+        if (hasConfirmation) {
+            pill.textContent = "Self-reported only · Intake confirmed";
+            pill.classList.remove("stop");
+            pill.classList.add("ok");
+        } else {
+            pill.textContent = "STOP · Clarification requested · Intake unconfirmed";
+            pill.classList.add("stop");
+            pill.classList.remove("ok");
+        }
+        var list = document.getElementById("familyHistoryList");
+        list.innerHTML = appState.checkinHistory.map(function (e) {
+            var label = e.type === "confirmation" ? "Self-reported intake" : "Response recorded";
+            var dir = e.originalLanguage === "ar" ? "rtl" : "ltr";
+            var langTag = e.originalLanguage;
+            return "<li><strong>" + label + "</strong> · " + e.timestamp +
+                " — <span lang=\"" + langTag + "\" dir=\"" + dir + "\">" + e.originalText + "</span></li>";
+        }).join("");
+    } else {
+        locked.style.display = "block";
+        authorized.style.display = "none";
+    }
+}
+
+// ==================== ÉTAPE 1 : LANGUE ====================
+document.getElementById("langGrid").addEventListener("click", function (e) {
+    var btn = e.target.closest(".lang-option");
+    if (!btn) return;
+    appState.language = btn.dataset.lang;
+    appState.profile.preferredLanguage = btn.dataset.lang;
+    document.getElementById("profileLang").value = btn.dataset.lang;
+    document.getElementById("langContinueBtn").disabled = false;
+    applySharedLanguage(appState.language);
+});
+
+document.getElementById("langContinueBtn").addEventListener("click", function () {
+    showView("view-auth");
+});
+
+// ==================== ÉTAPE 2 : AUTHENTIFICATION (SIMULÉE) ====================
+document.getElementById("tabSignIn").addEventListener("click", function () { setAuthTab("signin"); });
+document.getElementById("tabSignUp").addEventListener("click", function () { setAuthTab("signup"); });
+
+function setAuthTab(tab) {
+    var isSignIn = tab === "signin";
+    document.getElementById("tabSignIn").setAttribute("aria-selected", String(isSignIn));
+    document.getElementById("tabSignUp").setAttribute("aria-selected", String(!isSignIn));
+    document.getElementById("signInForm").style.display = isSignIn ? "flex" : "none";
+    document.getElementById("signUpForm").style.display = isSignIn ? "none" : "flex";
+    document.getElementById("signInError").textContent = "";
+    document.getElementById("signUpError").textContent = "";
+}
+
+document.getElementById("signInForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var dict = T[appState.language];
+    var email = document.getElementById("siEmail").value.trim();
+    var password = document.getElementById("siPassword").value;
+    var errorEl = document.getElementById("signInError");
+    errorEl.textContent = "";
+
+    if (!isValidEmail(email)) { errorEl.textContent = dict.errEmailInvalid; return; }
+    if (password.length < 8) { errorEl.textContent = dict.errPasswordShort; return; }
+
+    var user = findUserByEmail(email);
+    if (!user || user.password !== password) { errorEl.textContent = dict.errInvalidCredentials; return; }
+
+    appState.currentUser = { email: user.email, displayName: user.displayName };
+    appState.role = user.role;
+    appState.profile.displayName = user.displayName;
+    document.getElementById("profileName").value = user.displayName;
+    showView("view-role");
+});
+
+document.getElementById("signUpForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var dict = T[appState.language];
+    var name = document.getElementById("suName").value.trim();
+    var email = document.getElementById("suEmail").value.trim();
+    var password = document.getElementById("suPassword").value;
+    var confirm = document.getElementById("suPasswordConfirm").value;
+    var role = document.getElementById("suRole").value;
+    var errorEl = document.getElementById("signUpError");
+    errorEl.textContent = "";
+
+    if (!name) { errorEl.textContent = dict.errNameRequired; return; }
+    if (!isValidEmail(email)) { errorEl.textContent = dict.errEmailInvalid; return; }
+    if (password.length < 8) { errorEl.textContent = dict.errPasswordShort; return; }
+    if (password !== confirm) { errorEl.textContent = dict.errPasswordMismatch; return; }
+    if (findUserByEmail(email)) { errorEl.textContent = dict.errUserExists; return; }
+
+    demoUsers.push({ email: email, password: password, displayName: name, role: role });
+    appState.currentUser = { email: email, displayName: name };
+    appState.role = role;
+    appState.profile.displayName = name;
+    document.getElementById("profileName").value = name;
+    showView("view-role");
+});
+
+// ==================== ÉTAPE 3 : RÔLE ====================
+document.querySelectorAll(".role-card").forEach(function (card) {
+    card.addEventListener("click", function () {
+        document.querySelectorAll(".role-card").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+        card.setAttribute("aria-pressed", "true");
+        appState.role = card.dataset.role;
+        document.getElementById("roleContinueBtn").disabled = false;
+        document.getElementById("familyAuthBlock").style.display =
+            appState.role === "family" ? "block" : "none";
+    });
+});
+
+document.getElementById("roleContinueBtn").addEventListener("click", function () {
+    showView("view-profile");
+});
+
+// ==================== ÉTAPE 4 : PROFIL ====================
+document.getElementById("profileForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var dict = T[appState.language];
+    var name = document.getElementById("profileName").value.trim();
+
+    if (!name) {
+        document.getElementById("authCodeStatus").textContent = dict.errNameRequiredProfile;
+        return;
+    }
+
+    appState.profile.displayName = name;
+    appState.profile.preferredLanguage = document.getElementById("profileLang").value;
+    appState.profile.prefVoice = document.getElementById("prefVoice").checked;
+    appState.profile.prefPush = document.getElementById("prefPush").checked;
+    appState.profile.prefDaily = document.getElementById("prefDaily").checked;
+
+    var code = document.getElementById("invitationCode").value.trim().toUpperCase();
+    if (appState.role === "family") {
+        if (code === DEMO_INVITATION_CODE) {
+            appState.familyAuthorizationStatus = "authorized";
+        } else {
+            appState.familyAuthorizationStatus = "none";
+        }
+    }
+
+    appState.language = appState.profile.preferredLanguage;
+
+    if (appState.role === "patient") {
+        applyPatientDashboardLanguage(appState.language);
+        showView("view-dashboard-patient");
+    } else {
+        renderFamilyDashboard();
+        showView("view-dashboard-family");
+    }
+});
+
+// ==================== DASHBOARD PATIENT ====================
+// Garde-fou Phase 9.5 : seule une action explicite "Pris" crée une
+// confirmation ; "Plus tard" et "Pas encore" restent non confirmés.
+document.getElementById("patientBtnTaken").addEventListener("click", function () {
+    appState.patientCheckinState = "taken";
+    appState.checkinHistory.push({
+        type: "confirmation",
+        timestamp: "Dec 24, 2026 · 08:03 AM",
+        originalText: PRESET_REPLIES[appState.language].taken,
+        originalLanguage: appState.language
+    });
+    renderPatientCheckinStatus();
+});
+
+document.getElementById("patientBtnLater").addEventListener("click", function () {
+    appState.patientCheckinState = "later";
+    renderPatientCheckinStatus();
+});
+
+document.getElementById("patientBtnNotYet").addEventListener("click", function () {
+    appState.patientCheckinState = "notyet";
+    renderPatientCheckinStatus();
+});
+
+// Changement de langue : présentation UNIQUEMENT — ne mute jamais l'état
+// conversationnel, l'historique, ni les décisions de sécurité.
+document.getElementById("patientLangSwitch").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-lang]");
+    if (!btn) return;
+    appState.language = btn.dataset.lang;
+    applyPatientDashboardLanguage(appState.language);
+});
+
+// ==================== DASHBOARD AIDANT ====================
+document.getElementById("familyRetryBtn").addEventListener("click", function () {
+    var code = document.getElementById("familyRetryCode").value.trim().toUpperCase();
+    var statusEl = document.getElementById("familyRetryStatus");
+    if (code === DEMO_INVITATION_CODE) {
+        appState.familyAuthorizationStatus = "authorized";
+        statusEl.textContent = "";
+        renderFamilyDashboard();
+    } else {
+        statusEl.style.color = "#a23b2e";
+        statusEl.textContent = "Invalid code. Please check with the patient.";
+    }
+});
+
+// ==================== DÉCONNEXION ====================
+function resetSession() {
+    appState.currentUser = null;
+    appState.role = null;
+    appState.familyAuthorizationStatus = "none";
+    appState.checkinHistory = [];
+    appState.patientCheckinState = "waiting";
+    appState.profile = {
+        displayName: "",
+        preferredLanguage: appState.language,
+        prefVoice: true, prefPush: true, prefDaily: false
+    };
+
+    document.getElementById("signInForm").reset();
+    document.getElementById("signUpForm").reset();
+    document.getElementById("profileForm").reset();
+    document.getElementById("familyAuthBlock").style.display = "none";
+    document.querySelectorAll(".role-card").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+    document.getElementById("roleContinueBtn").disabled = true;
+    setAuthTab("signin");
+
+    applySharedLanguage(appState.language);
+    showView("view-language");
+}
+
+document.getElementById("patientLogoutBtn").addEventListener("click", resetSession);
+document.getElementById("familyLogoutBtn").addEventListener("click", resetSession);
+
+// ==================== INITIALISATION ====================
+applySharedLanguage(appState.language);
+showView("view-language");
+</script>
+</body>
+</html>

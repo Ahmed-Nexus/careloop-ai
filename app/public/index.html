@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#074b45">
+  <title>CareLoop AI</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" id="skip">Skip to main content</a>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">♥<span>✓</span></span><span>CareLoop <strong>AI</strong></span></div>
+    <div class="top-actions"><span class="demo-badge" id="demoBadge">Synthetic data only</span><div id="languages" class="languages" aria-label="Interface language"></div><button type="button" id="logout" class="secondary compact" hidden>Sign out</button></div>
+  </header>
+  <div id="reminderBanner" class="reminder-banner" hidden aria-live="polite"></div>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <div id="layout" class="layout">
+    <nav id="navigation" class="side" aria-label="Navigation" hidden></nav>
+    <main id="main" tabindex="-1" aria-live="off"><p>Loading CareLoop…</p></main>
+  </div>
+  <footer class="page-footer" id="footer">CareLoop AI · Synthetic-data prototype · Not medical advice</footer>
+</body>
+</html>

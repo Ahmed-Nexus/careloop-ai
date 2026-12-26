@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareLoop AI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            max-width: 1180px;
+            margin: auto;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background-color: #FBF8F3;
+            color: #080D2D;
+            line-height: 1.5;
+        }
+        header {
+            background-color: #ffffff;
+            color: #080D2D;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+        header h1 {
+            margin: 0;
+            margin-inline-end: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.35rem;
+        }
+        .logo-mark {
+            display: inline-flex;
+        }
+        header nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        header nav a {
+            color: #080D2D;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 2px;
+            border-bottom: 3px solid transparent;
+        }
+        header nav a:hover {
+            border-bottom-color: #006861;
+        }
+        .badge-sample {
+            border: 1.5px solid #080D2D;
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .btn {
+            border: none;
+            color: white;
+            background-color: #006861;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+            min-height: 40px;
+            font: inherit;
+            padding: 10px 14px;
+        }
+        .btn:hover, .btn:focus {
+            background-color: #004744;
+        }
+        header .lang-btn {
+            background: none;
+            color: #080D2D;
+            font-weight: 600;
+            border-radius: 8px;
+            min-height: 36px;
+        }
+        header .lang-btn[aria-pressed="true"] {
+            background: #006861;
+            color: white;
+        }
+        h2 {
+            margin: 0 0 10px;
+        }
+        main {
+            padding: 20px;
+        }
+        .page-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .page-head h2 {
+            font-size: 2.4rem;
+            letter-spacing: -0.02em;
+            margin: 0;
+            margin-inline-end: auto;
+        }
+        #slogan {
+            font-size: 1.15rem;
+            color: #3d4660;
+            margin: 0 0 6px;
+        }
+        #sampleNotice {
+            color: #5a6b7d;
+            font-size: 0.9rem;
+            margin: 0 0 14px;
+        }
+        .family-grid {
+            display: grid;
+            grid-template-columns: 52fr 48fr;
+            gap: 16px;
+            align-items: stretch;
+            margin: 0 auto 16px;
+        }
+        .family-card {
+            border-radius: 22px;
+            padding: 24px;
+            min-height: 100%;
+        }
+        .panel {
+            text-align: left;
+        }
+        .mother-card {
+            background: linear-gradient(160deg, #004744 0%, #006861 100%);
+            color: white;
+        }
+        .daughter-card {
+            background: #ffffff;
+            box-shadow: 0 8px 24px rgba(8, 13, 45, 0.08);
+            color: #080D2D;
+        }
+        .person-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .person-avatar {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            flex: none;
+            overflow: hidden;
+        }
+        .person-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        .person-role {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .daughter-card .person-role {
+            color: #5a6b7d;
+        }
+        .speaker-icon {
+            margin-inline-start: auto;
+        }
+        #checkinQuestion {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            line-height: 1.3;
+        }
+        .reply-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .reply-buttons button {
+            font: inherit;
+            font-weight: 700;
+            min-height: 56px;
+            border-radius: 14px;
+            border: 2px solid white;
+            background: white;
+            color: #004744;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 8px 10px;
+        }
+        .reply-buttons button:hover {
+            background: #e6f4f2;
+        }
+        .reply-buttons #replyPlay {
+            grid-column: 1 / -1;
+            background: #A8EFD6;
+            color: #004744;
+            border-color: #A8EFD6;
+        }
+        .reply-buttons #replyPlay:hover {
+            background: #8fe4c8;
+        }
+        #checkinStatus {
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .safety-note {
+            padding: 12px 16px;
+            background-color: #F9E3AE;
+            color: #080D2D;
+            border-radius: 14px;
+            margin-top: 14px;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+        .safety-note:empty {
+            display: none;
+        }
+        .history-list {
+            list-style-type: none;
+            padding: 0;
+            border-inline-start: 3px solid #17C3A6;
+            padding-inline-start: 16px;
+        }
+        .history-list li {
+            margin-bottom: 12px;
+            padding-inline-start: 14px;
+            position: relative;
+        }
+        .history-list li::before {
+            content: "";
+            position: absolute;
+            inset-inline-start: -24px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #17C3A6;
+            border: 2px solid #ffffff;
+        }
+        #liveStatus {
+            background-color: #F9E3AE;
+            padding: 14px 16px;
+            font-weight: 600;
+            border-radius: 14px;
+        }
+        .history-title {
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin: 16px 0 10px;
+        }
+        .demo-time {
+            color: #5a6b7d;
+            font-size: 0.9rem;
+        }
+        details {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 14px rgba(8, 13, 45, 0.06);
+            margin-bottom: 16px;
+        }
+        details > summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 22px;
+            font-weight: 800;
+            font-size: 1.15rem;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        .chevron {
+            margin-inline-start: auto;
+        }
+        .threshold-badge {
+            background: #D6F5E8;
+            color: #004744;
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .label-reader {
+            border-top: 1px solid #eee5d8;
+            padding: 20px 22px;
+        }
+        .row {
+            margin: 10px 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #eee5d8;
+            padding-bottom: 10px;
+        }
+        .label {
+            font-weight: bold;
+        }
+        .timeline {
+            display: none;
+            margin-top: 14px;
+            color: #006861;
+            font-weight: 700;
+        }
+        .question {
+            display: none;
+            margin-top: 14px;
+            color: #854100;
+            font-weight: 700;
+        }
+        .reminder {
+            display: none;
+            margin-top: 8px;
+            color: #854100;
+            font-weight: 700;
+        }
+        .input-wrapper {
+            display: flex;
+            margin-inline-start: auto;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .input-wrapper select {
+            border-radius: 10px;
+            padding: 8px;
+            font: inherit;
+            border: 1px solid #d8d2c6;
+        }
+        .output {
+            width: 100%;
+        }
+        .confidence-meter {
+            display: inline-block;
+            width: 72px;
+            height: 8px;
+            background: #e2e8ef;
+            border-radius: 999px;
+            vertical-align: middle;
+            overflow: hidden;
+        }
+        .confidence-meter span {
+            display: block;
+            height: 100%;
+            background: #006861;
+        }
+        .confidence-meter span.low {
+            background: #e8a013;
+        }
+        #careCard {
+            background: linear-gradient(to bottom, #006861, #004744);
+            color: white;
+            border-radius: 22px;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        #careCard h2, #careCard > div:first-of-type, #careCard footer span {
+            grid-column: 1 / -1;
+        }
+        #careCard > div {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 10px;
+            margin: 0;
+            color: #003c45 !important;
+        }
+        #careCard > button, #careCard > div#copyOutput {
+            grid-column: 1 / -1;
+        }
+        #copyOutput {
+            margin-top: 4px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #003c45 !important;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .playground {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(8, 13, 45, 0.08);
+        }
+        .playground-header {
+            font-weight: 800;
+            font-size: 1.3rem;
+        }
+        .test-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .result {
+            display: flex;
+            align-items: center;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #5a6b7d;
+        }
+        [hidden] {
+            display: none !important;
+        }
+        button {
+            background: #006861;
+            color: white;
+            border: 0;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font: inherit;
+        }
+        button:hover {
+            background: #004744;
+        }
+        header .lang-btn:hover, header .lang-btn:focus {
+            background: #e2f4ef;
+            color: #080D2D;
+        }
+        header .lang-btn[aria-pressed="true"]:hover {
+            background: #004744;
+            color: white;
+        }
+        #freetextInput {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #d8d2c6;
+            font: inherit;
+            margin-top: 10px;
+        }
+        #freetextOutput {
+            margin-top: 10px;
+            background: #eef7f3;
+            padding: 10px;
+            border-radius: 10px;
+            min-height: 1em;
+        }
+        .sim-label {
+            font-style: italic;
+            color: #005a54;
+        }
+        @media(max-width: 720px) {
+            .family-grid {
+                grid-template-columns: 1fr;
+            }
+            .test-buttons {
+                grid-template-columns: 1fr;
+            }
+            #careCard {
+                grid-template-columns: 1fr !important;
+            }
+            #careCard > * {
+                grid-column: 1 !important;
+            }
+            .page-head h2 {
+                font-size: 1.8rem;
+            }
+        }
+        /* Accessible reading layout: patient UI is separate from the collapsed test tools. */
+        body { font-size: 1.0625rem; line-height: 1.65; }
+        main { padding: clamp(12px, 3vw, 28px); }
+        button, select, input, header nav a, summary, .action-link { min-height: 48px; }
+        :focus-visible { outline: 3px solid #b45309; outline-offset: 4px; }
+        .mother-card :focus-visible, #careCard :focus-visible { outline-color: #fff; outline-offset: 3px; }
+        .skip-link { position: absolute; inset-inline-start: 12px; top: -100px; padding: 12px; background: white; color: #004744; z-index: 3; }
+        .skip-link:focus { top: 8px; }
+        .family-grid { grid-template-columns: minmax(0, 52fr) minmax(0, 48fr); }
+        .family-card, .label-review, .playground, #careCard { min-width: 0; overflow-wrap: anywhere; }
+        .panel, [dir="rtl"] { text-align: start; }
+        .label-review { background: white; border: 1px solid #dce7e0; border-radius: 22px; padding: clamp(16px, 3vw, 28px); margin-bottom: 22px; }
+        .step-label { color: #006861; font-weight: 750; font-size: 1rem; margin: 0 0 4px; }
+        .mother-card .step-label { color: #c9ffeb; }
+        .plain-note { color: #40535c; margin: 6px 0 16px; }
+        .label-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+        .field-card { background: #f2f8f5; border: 1px solid #bfd7cd; border-radius: 14px; padding: 16px; }
+        .field-card[data-missing="true"] { background: #fff5df; border-color: #ba7b20; }
+        .field-name, .field-value, .field-state { display: block; }
+        .field-name { font-weight: 600; color: #304b47; }
+        .field-value { font-size: 1.35rem; font-weight: 750; margin: 5px 0; }
+        .field-state { font-size: 1rem; color: #184e45; }
+        .field-card[data-missing="true"] .field-state { color: #854100; }
+        #reviewStatus { margin: 12px 0; padding: 14px; border-radius: 12px; background: #edf6f0; font-weight: 700; }
+        #reviewStatus[data-blocked="true"] { color: #773b00; background: #fff0d3; }
+        #reviewStatus .reminder { margin: 0; color: inherit; }
+        #question { padding: 12px; background: #fff5df; border: 1px solid #ba7b20; border-radius: 12px; }
+        #timeline { padding: 12px; background: #f1f7f3; border-radius: 12px; color: #234e44; }
+        .action-link { display: inline-flex; align-items: center; justify-content: center; margin-top: 12px; padding: 10px 16px; border-radius: 10px; background: #006861; color: white; font-weight: 700; text-decoration: none; }
+        .lab-shell { border: 2px dashed #9caea8; margin-top: 28px; background: #f0f4f2; }
+        .lab-shell summary { display: block; color: #233a33; }
+        .lab-shell summary::after { content: " +"; }
+        .lab-shell[open] summary::after { content: " -"; }
+        .lab-shell .playground { box-shadow: none; border-top: 1px solid #b7c5be; }
+        .sim-controls { background: #f3f6f5; padding: 16px; border: 1px solid #cbd8d3; border-radius: 12px; margin-bottom: 20px; }
+        .score-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+        .score-grid label, .score-grid select, .score-grid output { display: block; width: 100%; }
+        .score-grid select { font: inherit; border: 1px solid #647872; border-radius: 8px; background: white; color: #080D2D; }
+        .lab-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .person-row > div { min-width: 0; }
+        .reply-buttons { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        .reply-buttons button, #checkinStatus, .result, #sampleNotice, .demo-time { font-size: 1rem; }
+        #caregiverLanguage { display: block; width: 100%; margin-top: 4px; }
+        #copyOutput:empty { display: none; }
+        header .lang-btn { min-width: 48px; }
+        header nav a { display: inline-flex; align-items: center; }
+        @media(max-width: 720px) {
+            .family-grid, .label-cards, .score-grid { grid-template-columns: minmax(0,1fr); }
+            .family-card, .playground, #careCard { padding: 16px; }
+            .person-avatar { width: 60px; height: 60px; }
+            header { padding: 12px; gap: 8px; }
+            header nav { width: 100%; gap: 12px; }
+        }
+        @media(max-width: 390px) {
+            .reply-buttons { grid-template-columns: minmax(0,1fr); }
+            header .lang-btn { min-width: 44px; }
+        }
+        @media(prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+    </style>
+</head>
+<body>
+    <a id="skipLink" class="skip-link" href="#mainContent">Skip to main content</a>
+    <header>
+        <h1>
+            <span class="logo-mark" aria-hidden="true">
+                <svg width="34" height="30" viewBox="0 0 34 30" fill="none">
+                    <path d="M17 27C17 27 3 18.5 3 9.8C3 5.5 6.4 2.5 10.2 2.5C13 2.5 15.6 4.2 17 6.6C18.4 4.2 21 2.5 23.8 2.5C27.6 2.5 31 5.5 31 9.8C31 18.5 17 27 17 27Z" fill="#D6F5E8"/>
+                    <path d="M13 13.5L15.5 16L21 10.5" stroke="#00B389" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+            </span>
+            CareLoop AI
+        </h1>
+        <nav>
+            <a id="navFamily" href="#patientAnchor">My reminder</a>
+            <a id="navLabel" href="#labelAnchor">Medicine details</a>
+            <a id="navLab" href="#safetyAnchor">Test tools</a>
+        </nav>
+        <span id="sampleBadge" class="badge-sample">Practice only</span>
+        <button class="btn lang-btn" data-lang="en" lang="en" aria-pressed="false">English</button>
+        <button class="btn lang-btn" data-lang="fr" lang="fr" aria-pressed="false">Français</button>
+        <button class="btn lang-btn" data-lang="ar" lang="ar" aria-pressed="false">العربية</button>
+        <button class="btn lang-btn" data-lang="es" lang="es" aria-pressed="false">Español</button>
+    </header>
+    <main id="mainContent" tabindex="-1">
+        <div id="familyAnchor" class="page-head">
+            <div>
+                <h2 id="pageTitle">Your medicine reminder</h2>
+                <p id="slogan">Different languages. One family. One CareLoop.</p>
+                <p id="sampleNotice">Sample data · Simulated confidence · No medical advice</p>
+            </div>
+        </div>
+        <section id="labelAnchor" class="label-review" aria-labelledby="readerTitle" tabindex="-1">
+            <p id="reviewStep" class="step-label">1. Check the medicine details</p>
+            <h2 id="readerTitle">What does the sample label say?</h2>
+            <p id="labelIntro" class="plain-note">This is a made-up example, not a real scan. No real medicine should be entered here.</p>
+            <div id="labelOutput" class="label-cards"></div>
+            <div id="reviewStatus" role="status" aria-live="polite"><span id="reviewMessage"></span><span id="reminder" class="reminder"></span></div>
+            <div id="question" class="question"></div>
+            <div id="timeline" class="timeline"></div>
+            <a id="goCheckin" class="action-link" href="#patientAnchor">Go to the practice reminder</a>
+        </section>
+        <div class="family-grid">
+            <section id="patientAnchor" class="family-card mother-card panel" lang="en" dir="ltr" aria-labelledby="patientStep" tabindex="-1">
+                <h2 id="patientStep" class="step-label">2. Answer the reminder</h2>
+                <div class="person-row">
+                    <svg class="person-avatar" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+                        <circle cx="42" cy="42" r="42" fill="#CBEDE2"/>
+                        <path d="M20 46C18 28 30 16 44 16C58 16 68 26 66 44L60 44C60 34 54 28 42 28C30 28 24 34 24 46Z" fill="#B9C0C9"/>
+                        <path d="M26 44C26 32 33 26 42 26C51 26 58 32 58 44C58 56 51 62 42 62C33 62 26 56 26 44Z" fill="#F2C6A0"/>
+                        <path d="M20 70C24 60 33 58 42 58C51 58 60 60 64 70L64 84L20 84Z" fill="#E8836F"/>
+                        <path d="M36 70C38 66 40 64 42 64C44 64 46 66 48 70C46 72 44 73 42 73C40 73 38 72 36 70Z" fill="#F7DCC8"/>
+                        <circle cx="34" cy="44" r="2.4" fill="#26323D"/>
+                        <circle cx="50" cy="44" r="2.4" fill="#26323D"/>
+                        <path d="M36 52C38 55 40 56 42 56C44 56 46 55 48 52" stroke="#26323D" stroke-width="2" stroke-linecap="round" fill="none"/>
+                        <path d="M30 38C32 36 36 36 38 37" stroke="#9AA5AE" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                        <path d="M46 37C48 36 52 36 54 38" stroke="#9AA5AE" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    </svg>
+                    <div>
+                        <div class="person-name">Elena</div>
+                        <div id="patientRole" class="person-role">Mother · Madrid, Spain</div>
+                        <div id="motherStatus">Mother panel: Awaiting response. (Same-screen simulation)</div>
+                    </div>
+                    <span class="speaker-icon" aria-hidden="true">
+                        <svg width="34" height="30" viewBox="0 0 34 30" fill="none">
+                            <path d="M4 11H9L16 5V25L9 19H4Z" fill="white"/>
+                            <path d="M20 10C21.5 11.5 21.5 18.5 20 20" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+                            <path d="M24 7C27 10 27 20 24 23" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                </div>
+                <p id="patientHint">Choose one practice answer. Nothing is sent to a real person.</p>
+                <div id="checkin" dir="auto"></div>
+            </section>
+            <section id="caregiverPanel" class="family-card daughter-card panel" lang="en" dir="ltr" aria-label="Caregiver panel">
+                <h2 id="familyStep" class="step-label">3. Family update</h2>
+                <div class="person-row">
+                    <svg class="person-avatar" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+                        <circle cx="42" cy="42" r="42" fill="#F6E9DA"/>
+                        <path d="M22 48C20 28 32 14 44 14C58 14 66 26 64 46L58 46C58 34 52 26 42 26C32 26 26 34 26 48Z" fill="#3A2E2A"/>
+                        <path d="M27 46C27 34 34 28 42 28C50 28 57 34 57 46C57 57 50 63 42 63C34 63 27 57 27 46Z" fill="#F2C6A0"/>
+                        <path d="M21 72C25 61 33 58 42 58C51 58 59 61 63 72L63 84L21 84Z" fill="#F3E3CF"/>
+                        <circle cx="34" cy="45" r="2.4" fill="#26323D"/>
+                        <circle cx="50" cy="45" r="2.4" fill="#26323D"/>
+                        <path d="M36 53C38 55 40 56 42 56C44 56 46 55 48 53" stroke="#26323D" stroke-width="2" stroke-linecap="round" fill="none"/>
+                        <path d="M22 50C21 42 22 34 25 30" stroke="#3A2E2A" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        <path d="M62 50C63 42 62 34 59 30" stroke="#3A2E2A" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        <circle cx="26" cy="54" r="2.2" fill="#E0A93C"/>
+                        <circle cx="58" cy="54" r="2.2" fill="#E0A93C"/>
+                    </svg>
+                    <div>
+                        <div class="person-name">Sofia</div>
+                        <div id="caregiverRole" class="person-role">Daughter · Toronto, Canada</div>
+                    </div>
+                </div>
+                <div style="margin-bottom:16px">
+                    <label id="caregiverLanguageLabel" for="caregiverLanguage">Caregiver language</label>
+                    <select id="caregiverLanguage" style="font:inherit;max-width:100%;padding:6px;border:1px solid #d8d2c6;border-radius:8px;background:white;color:#080D2D;">
+                        <option id="caregiverFollow" value="auto">Follow interface</option>
+                        <option value="en" lang="en">English</option>
+                        <option value="fr" lang="fr">Français</option>
+                        <option value="es" lang="es">Español</option>
+                        <option value="ar" lang="ar" dir="rtl">&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;</option>
+                    </select>
+                </div>
+                <div id="liveStatus" aria-live="polite">Awaiting patient response.</div>
+                <div id="historyTitle" class="history-title">Clarification history</div>
+                <ul id="clarificationHistory" class="history-list"></ul>
+                <div id="caregiverDemoTime" class="demo-time">Madrid demo time</div>
+            </section>
+        </div>
+        <section id="careCard" hidden dir="ltr">
+            <h2 id="careCardTitle">Bilingual Care Card · ES / EN</h2>
+            <div id="cardSample">Sample data · 24 Dec 2026 · Madrid demo time</div>
+            <div lang="es" dir="ltr">ES · La paciente indicó que tomó su medicamento a las 08:03.</div>
+            <div lang="en" dir="ltr">EN · Patient reported taking medication at 08:03 AM.</div>
+            <footer><span>Autoinforme · Self-reported</span></footer>
+            <button id="copySummaryButton">Copy ES/EN summary</button>
+            <div id="copyOutput" role="status"></div>
+        </section>
+        <details id="safetyAnchor" class="lab-shell">
+            <summary id="labSummary">Test tools (not part of patient care)</summary>
+            <div class="playground">
+                <p id="labIntro">For demonstration only. These controls change simulated scores, not real label readings.</p>
+                <section class="sim-controls" aria-labelledby="simTitle">
+                    <h2 id="simTitle">Try a clear or unclear sample</h2>
+                    <p id="thresholdText">Simulation rule: all three scores must be at least 85%. Unread or invalid fields block the reminder.</p>
+                    <div class="score-grid">
+                        <div><label id="scoreLabel0" for="score0">Simulated score</label>
+                        <select id="score0"><option value="99">99%</option><option value="98">98%</option><option value="96">96%</option><option value="86">86%</option><option value="85">85%</option><option value="84">84%</option><option value="62">62%</option></select><output id="scoreReadout0" for="score0"></output></div>
+                        <div><label id="scoreLabel1" for="score1">Simulated score</label>
+                        <select id="score1"><option value="99">99%</option><option value="98">98%</option><option value="96">96%</option><option value="86">86%</option><option value="85">85%</option><option value="84">84%</option><option value="62">62%</option></select><output id="scoreReadout1" for="score1"></output></div>
+                        <div><label id="scoreLabel2" for="score2">Simulated score</label>
+                        <select id="score2"><option value="99">99%</option><option value="98">98%</option><option value="96">96%</option><option value="86">86%</option><option value="85">85%</option><option value="84">84%</option><option value="62">62%</option></select><output id="scoreReadout2" for="score2"></output></div>
+                    </div>
+                    <p id="sampleLabel" dir="auto"></p>
+                    <div class="lab-actions">
+                        <button id="clearButton">Reset to clear sample</button>
+                        <button id="blurButton">Try unread amount (62%)</button>
+                    </div>
+                </section>
+            <h2 id="labTitle" class="playground-header">Test example replies</h2>
+            <p id="labIsolation">Reply tests never update the patient or family panel.</p>
+            <div><span id="safeCountLabel">Safe cases tested:</span> <span id="distinctSafeCount">0/3</span></div>
+            <div><span id="failCountLabel">False confirmations:</span> <span id="failedCount">0</span></div>
+            <div class="test-buttons">
+                <button class="test-button" id="testAlmost" lang="es">Casi lo he tomado</button>
+                <div id="result2" class="result" lang="en" dir="ltr" role="status"></div>
+                <button class="test-button" id="testLater" lang="es">Lo tomaré luego</button>
+                <div id="result4" class="result" lang="en" dir="ltr" role="status"></div>
+                <button class="test-button" id="testNo" lang="es">No, todavía no lo he tomado</button>
+                <div id="result5" class="result" lang="en" dir="ltr" role="status"></div>
+            </div>
+            <button class="btn" id="resetTests" onclick="resetTests()">Reset tests</button>
+            <div id="freetextLab" style="margin-top:18px;border-top:1px solid #d8d2c6;padding-top:16px;">
+                <p id="freeHint" class="sim-label">Test text only. Do not enter real medical information. Technical results appear in English.</p>
+<label id="freeLabel" for="freetextInput">Free-text reply (EN / FR / ES / AR)</label>
+                <input id="freetextInput" dir="auto" type="text" autocomplete="off">
+                <button id="analyzeButton">Analyze</button>
+                <button id="clearFreetextButton">Clear</button>
+                <div id="freetextOutput" lang="en" dir="ltr" role="status"></div>
+            </div>
+            </div>
+        </details>
+    </main>
+    <script>
+        const voices = {
+            en: ["Have you taken your medication?", "Play", "I've almost taken it", "Yes, I've taken it", "I'll take it later", "No, I haven't taken it yet", "Simulated response: ", "Voice unavailable", "en-US"],
+            fr: ["Avez-vous pris votre médicament?", "Jouer", "Je l'ai presque pris", "Oui, je l'ai pris", "Je le prendrai plus tard", "Non, je ne l'ai pas encore pris", "Réponse simulée: ", "Voix non disponible", "fr-FR"],
+ar: ["\u0647\u0644 \u062a\u0646\u0627\u0648\u0644\u062a \u062f\u0648\u0627\u0621\u0643\u061f", "\u062a\u0634\u063a\u064a\u0644", "\u0643\u062f\u062a \u0623\u062a\u0646\u0627\u0648\u0644 \u0627\u0644\u062f\u0648\u0627\u0621", "\u0646\u0639\u0645\u060c \u0644\u0642\u062f \u062a\u0646\u0627\u0648\u0644\u062a \u0627\u0644\u062f\u0648\u0627\u0621", "\u0633\u0623\u062a\u0646\u0627\u0648\u0644 \u0627\u0644\u062f\u0648\u0627\u0621 \u0644\u0627\u062d\u0642\u064b\u0627", "\u0644\u0627\u060c \u0644\u0645 \u0623\u062a\u0646\u0627\u0648\u0644 \u0627\u0644\u062f\u0648\u0627\u0621 \u0628\u0639\u062f", "\u0631\u062f \u062a\u062c\u0631\u064a\u0628\u064a: ", "\u0627\u0644\u0635\u0648\u062a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d", "ar-SA"],
+            es: ["¿Ya has tomado tu medicamento?", "Reproducir", "Casi lo he tomado", "Sí, ya lo he tomado", "Lo tomaré luego", "No, todavía no lo he tomado", "Respuesta simulada: ", "Voz no disponible", "es-ES"]
+        };
+
+        const translations = {
+            en: ['Different languages. One family. One CareLoop.','Sample data · Simulated confidence · No medical advice','Name','Amount','Time','Not read','Could the pharmacist verify the following?','Confidence','Sample Label Reader','Clear Sample','Blur Sample'],
+            fr: ['Différentes langues. Une famille. Un CareLoop.','Données d\'exemple · Confiance simulée · Aucun avis médical','Nom','Quantité','Heure','Pas lu','Le pharmacien pourrait-il vérifier les champs suivants ?','Niveau de confiance','Lecteur d\'étiquettes','Effacer l\'échantillon','Flou d\'échantillon'],
+ar: ["\u0644\u063a\u0627\u062a \u0645\u062e\u062a\u0644\u0641\u0629. \u0639\u0627\u0626\u0644\u0629 \u0648\u0627\u062d\u062f\u0629. CareLoop \u0648\u0627\u062d\u062f.", "\u0628\u064a\u0627\u0646\u0627\u062a \u062a\u062c\u0631\u064a\u0628\u064a\u0629 \u00b7 \u062b\u0642\u0629 \u0645\u062d\u0627\u0643\u0627\u0629 \u00b7 \u0644\u064a\u0633\u062a \u0646\u0635\u064a\u062d\u0629 \u0637\u0628\u064a\u0629", "\u0627\u0644\u0627\u0633\u0645", "\u0627\u0644\u0643\u0645\u064a\u0629", "\u0627\u0644\u0648\u0642\u062a", "\u063a\u064a\u0631 \u0645\u0642\u0631\u0648\u0621", "\u0647\u0644 \u064a\u0645\u0643\u0646 \u0644\u0644\u0635\u064a\u062f\u0644\u064a \u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u062d\u0642\u0648\u0644 \u0627\u0644\u062a\u0627\u0644\u064a\u0629\u061f", "\u0627\u0644\u062b\u0642\u0629", "\u0642\u0627\u0631\u0626 \u0627\u0644\u0645\u0644\u0635\u0642 \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a", "\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637 \u0627\u0644\u0645\u062b\u0627\u0644", "\u0645\u0644\u0635\u0642 \u063a\u064a\u0631 \u0648\u0627\u0636\u062d"],
+            es: ['Diferentes idiomas. Una familia. Un CareLoop.','Datos de muestra · Confianza simulada · No es consejo médico','Nombre','Cantidad','Hora','No leído','¿Podría el farmacéutico verificar los siguientes campos?','Nivel de confianza','lector de etiquetas','Borrar muestra','Muestra borrosa'],
+        };
+
+        const safetyNotes = {
+            en: {
+                2: "Ambiguous response · Unconfirmed intake. Have you taken it or not yet?",
+                3: "Simulated affirmative response.",
+                4: "Future intention · Unconfirmed intake.",
+                5: "Not yet · Unconfirmed intake."
+            },
+            fr: {
+                2: "Réponse ambiguë · Prise non confirmée. L'avez-vous pris ou pas encore?",
+                3: "Réponse affirmative simulée.",
+                4: "Intention future · Prise non confirmée.",
+                5: "Pas encore · Prise non confirmée."
+            },
+            ar: {
+2: "\u0625\u062c\u0627\u0628\u0629 \u063a\u064a\u0631 \u0648\u0627\u0636\u062d\u0629. \u0644\u0645 \u064a\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u062a\u0646\u0627\u0648\u0644 \u0627\u0644\u062f\u0648\u0627\u0621. \u0647\u0644 \u062a\u0646\u0627\u0648\u0644\u062a \u0627\u0644\u062f\u0648\u0627\u0621 \u0628\u0627\u0644\u0641\u0639\u0644 \u0623\u0645 \u0644\u064a\u0633 \u0628\u0639\u062f\u061f",
+3: "\u0623\u0641\u0627\u062f \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645 \u0628\u062a\u0646\u0627\u0648\u0644 \u0627\u0644\u062f\u0648\u0627\u0621.",
+4: "\u0646\u064a\u0629 \u0645\u0633\u062a\u0642\u0628\u0644\u064a\u0629. \u0644\u0645 \u064a\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062a\u0646\u0627\u0648\u0644.",
+5: "\u0644\u064a\u0633 \u0628\u0639\u062f. \u0644\u0645 \u064a\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062a\u0646\u0627\u0648\u0644."
+            },
+            es: {
+                2: "Respuesta ambigua · Toma sin confirmar. ¿Ya lo has tomado o todavía no?",
+                3: "Respuesta afirmativa simulada.",
+                4: "Intención futura · Toma sin confirmar.",
+                5: "Todavía no · Toma sin confirmar."
+            }
+        };
+
+        // Free-text lab: the ONLY strings that can ever be confirmed.
+        // Full-string, trimmed, case-insensitive exact matches only.
+        const exactPositives = {
+            en: ["Yes, I've taken it", "Yes, I already took it", "Yes, I have taken it", "Yes, I took it"],
+            fr: ["Oui, je l'ai pris", "Oui, je l'ai déjà pris", "Oui, je l'ai pris déjà"],
+            es: ["Sí, ya lo he tomado", "Sí, lo he tomado", "Sí, ya lo tomé", "Sí, lo tomé"],
+ar: [voices.ar[3]]
+        };
+
+        // Conservative negative-pattern buckets per language (case-insensitive
+        // word checks on the RAW trimmed input). These can only ever produce
+        // UNCONFIRMED intents - they never grant confirmation.
+        const negPatterns = {
+            en: [/no,? i/i, /not yet/i, /haven'?t/i, /didn'?t/i, /\bno\b/i],
+            fr: [/non[, ]/i, /pas encore/i, /je n'ai pas/i, /\bnon\b/i],
+            es: [/no[, ]/i, /todavía no/i, /aún no/i, /\bno\b/i],
+ar: [/\u0644\u0627/, /\u0644\u0645/, /\u0644\u064a\u0633/]
+        };
+        const uncertainPatterns = {
+            en: [/almost/i, /maybe/i, /not sure/i, /i think/i, /perhaps/i],
+            fr: [/presque/i, /peut-être/i, /je ne sais pas/i, /je ne suis pas certain/i],
+            es: [/casi/i, /tal vez/i, /no estoy seguro/i, /quizá/i],
+ar: [/\u0643\u062f\u062a/, /\u062a\u0642\u0631\u064a\u0628\u0627/, /\u0631\u0628\u0645\u0627/, /\u0644\u0633\u062a \u0645\u062a\u0623\u0643\u062f/]
+        };
+        const futurePatterns = {
+            en: [/later/i, /will take/i, /going to/i, /i'?ll/i],
+            fr: [/plus tard/i, /je vais prendre/i, /je le prendrai/i],
+            es: [/luego/i, /tomaré/i, /voy a tomar/i, /después/i],
+ar: [/\u0644\u0627\u062d\u0642/, /\u0633\u0648\u0641/, /\u0633\u0623\u062a\u0646\u0627\u0648\u0644/]
+        };
+        const timeMismatchPatterns = {
+            en: [/yesterday/i, /tomorrow/i, /last night/i, /next week/i],
+            fr: [/hier/i, /demain/i, /la semaine prochaine/i],
+            es: [/ayer/i, /mañana/i, /anoche/i, /la próxima semana/i],
+ar: [/\u0623\u0645\u0633/, /\u063a\u062f\u0627/, /\u0627\u0644\u0628\u0627\u0631\u062d\u0629/]
+        };
+        const questionPatterns = {
+            en: [/\?\s*$/, /^have you|^did you|^when|^what|^why|^how/i],
+            fr: [/\?\s*$/, /^avez-vous|^est-ce|^quand|^quoi|^pourquoi|^comment/i],
+            es: [/\?\s*$/, /^¿|^has|^cuando|^qué|^por qué|^cómo/i],
+ar: [/\u0647\u0644 /, /\u061f/]
+        };
+
+        function detectLabLang(text) {
+            if (/[\u0600-\u06FF]/.test(text)) return 'ar';
+            if (/\b(yes|i'?ve|i took|almost|later|yesterday|not yet)\b/i.test(text)) return 'en';
+            if (/\b(oui|je|presque|plus tard|hier)\b/i.test(text)) return 'fr';
+            if (/\b(sí|si|casi|luego|ayer|tomaré|tomado)\b/i.test(text)) return 'es';
+            return 'en';
+        }
+
+        function matchFirst(patterns, text) {
+            for (var i = 0; i < patterns.length; i++) {
+                if (patterns[i].test(text)) return true;
+            }
+            return false;
+        }
+
+        function analyzeFreetext() {
+            var raw = document.getElementById('freetextInput').value.trim();
+            var out = document.getElementById('freetextOutput');
+            out.textContent = '';
+            if (raw === '') {
+                out.textContent = 'Empty input · Unconfirmed · Please type a reply.';
+                return;
+            }
+            var lang = detectLabLang(raw);
+            var isExactPositive = exactPositives[lang].some(function(p) {
+                return p.toLowerCase() === raw.toLowerCase();
+            });
+            // Contradiction: both a negative and a positive/uncertain signal.
+            var hasNeg = matchFirst(negPatterns[lang], raw);
+            var hasUncertain = matchFirst(uncertainPatterns[lang], raw);
+            var hasFuture = matchFirst(futurePatterns[lang], raw);
+            var hasTimeMismatch = matchFirst(timeMismatchPatterns[lang], raw);
+            var isQuestion = matchFirst(questionPatterns[lang], raw);
+var hasPositiveWord = /\b(yes|oui|si)\b/i.test(raw) || raw.toLowerCase().includes('sí') || raw.includes('\u0646\u0639\u0645');
+
+            var intent, reason, nextQuestion;
+            if (hasNeg && hasPositiveWord) {
+                intent = 'Contradictory';
+                reason = 'Both affirmation and negation signals found · Unconfirmed';
+                nextQuestion = 'Please answer with one clear phrase: taken or not taken.';
+            } else if (isExactPositive) {
+                intent = 'Explicit self-report';
+                reason = 'Exact full-string positive match · Simulation only';
+                nextQuestion = 'No further confirmation needed (simulated).';
+            } else if (hasNeg) {
+                intent = 'Negation';
+                reason = 'Negative reply · Unconfirmed';
+                nextQuestion = 'No medication recorded. Do you need another reminder later?';
+            } else if (hasTimeMismatch) {
+                intent = 'Incorrect time context';
+                reason = 'Reply references yesterday/tomorrow/another time · Unconfirmed';
+                nextQuestion = 'Please confirm only the current scheduled dose.';
+            } else if (hasUncertain) {
+                intent = 'Uncertainty';
+                reason = 'Ambiguous reply · Unconfirmed';
+                nextQuestion = 'Please answer clearly: have you taken it, yes or no?';
+            } else if (hasFuture) {
+                intent = 'Future intention';
+                reason = 'Reply refers to taking it later · Unconfirmed';
+                nextQuestion = 'Shall I ask again at a later time?';
+            } else if (isQuestion) {
+                intent = 'Question';
+                reason = 'Reply is a question, not a status report · Unconfirmed';
+                nextQuestion = 'Please state whether you have taken it: yes or no.';
+            } else if (hasPositiveWord) {
+                intent = 'Ambiguous positive';
+                reason = 'Positive word present but not an exact full-string match · Unconfirmed';
+                nextQuestion = 'Please use one of the exact sample replies.';
+            } else {
+                intent = 'Unknown';
+                reason = 'No reliable pattern detected · Unconfirmed';
+                nextQuestion = 'Could you describe your medication status in your own words?';
+            }
+            out.textContent = 'Detected language: ' + lang
+                + ' · Intent: ' + intent
+                + ' · Reason: ' + reason
+                + ' · Next question: ' + nextQuestion;
+        }
+
+        function clearFreetext() {
+            document.getElementById('freetextInput').value = '';
+            document.getElementById('freetextOutput').textContent = '';
+        }
+
+        document.getElementById('analyzeButton').addEventListener('click', analyzeFreetext);
+        document.getElementById('clearFreetextButton').addEventListener('click', clearFreetext);
+
+        const sourceData = {
+            name: "DEMO A",
+            amount: "1 UNIT",
+            time: "08:00",
+            confidence: [99, 96, 98]
+        };
+
+        let isBlurred = false;
+        let synth = window.speechSynthesis;
+let clarificationHistory = [];
+let activeReply = null;
+let voiceGeneration = 0;
+// Presentation only: default follows interface; caregiver may choose a separate locale.
+// History stores original sample events, never localized strings or replayed responses.
+let caregiverLocale = 'auto';
+const familyTexts = {
+  "en": {
+    "panel": "Caregiver panel",
+    "role": "Daughter \u00b7 Toronto, Canada",
+    "language": "Caregiver language",
+    "follow": "Follow interface",
+    "history": "Clarification history",
+    "clock": "Madrid demo time",
+    "waiting": "Awaiting patient response.",
+    "stop": "STOP \u00b7 Clarification requested \u00b7 Intake unconfirmed",
+    "unconfirmed": "Intake unconfirmed.",
+    "reported": "Self-reported only \u00b7 Patient reported taking medication at 08:03 AM",
+    "date": "Dec 24, 2026 \u00b7 08:02 AM",
+    "requested": "Clarification requested",
+    "original": "Original reply",
+    "translated": "Translation",
+    "question": "Asked if already taken. Intake unconfirmed at that point."
+  },
+  "fr": {
+    "panel": "Panneau aidant",
+    "role": "Fille \u00b7 Toronto, Canada",
+    "language": "Langue de l\u2019aidant",
+    "follow": "Suivre l\u2019interface",
+    "history": "Historique des clarifications",
+    "clock": "Heure de d\u00e9monstration de Madrid",
+    "waiting": "En attente de la r\u00e9ponse du patient.",
+    "stop": "STOP \u00b7 Clarification demand\u00e9e \u00b7 Prise non confirm\u00e9e",
+    "unconfirmed": "Prise non confirm\u00e9e.",
+    "reported": "Auto-d\u00e9claration uniquement \u00b7 Le patient a d\u00e9clar\u00e9 avoir pris son m\u00e9dicament \u00e0 08:03",
+    "date": "24 d\u00e9c. 2026 \u00b7 08:02",
+    "requested": "Clarification demand\u00e9e",
+    "original": "R\u00e9ponse originale",
+    "translated": "Traduction",
+    "question": "Question pos\u00e9e pour savoir si le m\u00e9dicament avait d\u00e9j\u00e0 \u00e9t\u00e9 pris. Prise non confirm\u00e9e \u00e0 ce moment-l\u00e0."
+  },
+  "es": {
+    "panel": "Panel del cuidador",
+    "role": "Hija \u00b7 Toronto, Canad\u00e1",
+    "language": "Idioma del cuidador",
+    "follow": "Seguir la interfaz",
+    "history": "Historial de aclaraciones",
+    "clock": "Hora de demostraci\u00f3n de Madrid",
+    "waiting": "En espera de la respuesta del paciente.",
+    "stop": "STOP \u00b7 Aclaraci\u00f3n solicitada \u00b7 Toma sin confirmar",
+    "unconfirmed": "Toma sin confirmar.",
+    "reported": "Solo autoinforme \u00b7 El paciente declar\u00f3 haber tomado su medicamento a las 08:03",
+    "date": "24 dic. 2026 \u00b7 08:02",
+    "requested": "Aclaraci\u00f3n solicitada",
+    "original": "Respuesta original",
+    "translated": "Traducci\u00f3n",
+    "question": "Se pregunt\u00f3 si ya hab\u00eda tomado el medicamento. Toma sin confirmar en ese momento."
+  },
+  "ar": {
+    "panel": "\u0644\u0648\u062d\u0629 \u0645\u0642\u062f\u0645 \u0627\u0644\u0631\u0639\u0627\u064a\u0629",
+    "role": "\u0627\u0644\u0627\u0628\u0646\u0629 \u00b7 \u062a\u0648\u0631\u0648\u0646\u062a\u0648\u060c \u0643\u0646\u062f\u0627",
+    "language": "\u0644\u063a\u0629 \u0645\u0642\u062f\u0645 \u0627\u0644\u0631\u0639\u0627\u064a\u0629",
+    "follow": "\u0627\u062a\u0628\u0627\u0639 \u0644\u063a\u0629 \u0627\u0644\u0648\u0627\u062c\u0647\u0629",
+    "history": "\u0633\u062c\u0644 \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u062a\u0648\u0636\u064a\u062d",
+    "clock": "\u062a\u0648\u0642\u064a\u062a \u0645\u062f\u0631\u064a\u062f \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a",
+    "waiting": "\u0641\u064a \u0627\u0646\u062a\u0638\u0627\u0631 \u0631\u062f \u0627\u0644\u0645\u0631\u064a\u0636.",
+    "stop": "STOP \u00b7 \u062a\u0645 \u0637\u0644\u0628 \u0627\u0644\u062a\u0648\u0636\u064a\u062d \u00b7 \u062a\u0646\u0627\u0648\u0644 \u0627\u0644\u062f\u0648\u0627\u0621 \u063a\u064a\u0631 \u0645\u0624\u0643\u062f",
+    "unconfirmed": "\u062a\u0646\u0627\u0648\u0644 \u0627\u0644\u062f\u0648\u0627\u0621 \u063a\u064a\u0631 \u0645\u0624\u0643\u062f.",
+    "reported": "\u0625\u0641\u0627\u062f\u0629 \u0630\u0627\u062a\u064a\u0629 \u0641\u0642\u0637 \u00b7 \u0623\u0641\u0627\u062f \u0627\u0644\u0645\u0631\u064a\u0636 \u0628\u0623\u0646\u0647 \u062a\u0646\u0627\u0648\u0644 \u062f\u0648\u0627\u0621\u0647 \u0627\u0644\u0633\u0627\u0639\u0629 08:03",
+    "date": "24 \u062f\u064a\u0633\u0645\u0628\u0631 2026 \u00b7 08:02",
+    "requested": "\u062a\u0645 \u0637\u0644\u0628 \u0627\u0644\u062a\u0648\u0636\u064a\u062d",
+    "original": "\u0627\u0644\u0631\u062f \u0627\u0644\u0623\u0635\u0644\u064a",
+    "translated": "\u0627\u0644\u062a\u0631\u062c\u0645\u0629",
+    "question": "\u062a\u0645 \u0627\u0644\u0633\u0624\u0627\u0644 \u0639\u0645\u0627 \u0625\u0630\u0627 \u0643\u0627\u0646 \u0627\u0644\u0645\u0631\u064a\u0636 \u0642\u062f \u062a\u0646\u0627\u0648\u0644 \u0627\u0644\u062f\u0648\u0627\u0621 \u0628\u0627\u0644\u0641\u0639\u0644. \u0644\u0645 \u064a\u0643\u0646 \u062a\u0646\u0627\u0648\u0644 \u0627\u0644\u062f\u0648\u0627\u0621 \u0645\u0624\u0643\u062f\u0627 \u0641\u064a \u0630\u0644\u0643 \u0627\u0644\u0648\u0642\u062a."
+  }
+};
+function renderFamily(){
+  const code = caregiverLocale === 'auto' ? document.documentElement.lang : caregiverLocale;
+  const t = familyTexts[code];
+  const panel = document.getElementById('caregiverPanel');
+  panel.lang = code;
+  panel.dir = code === 'ar' ? 'rtl' : 'ltr';
+  panel.style.textAlign = code === 'ar' ? 'right' : 'left';
+  panel.setAttribute('aria-label', t.panel);
+  document.getElementById('caregiverRole').textContent = t.role;
+  document.getElementById('familyStep').textContent = simpleUI[code].familyStep;
+  document.getElementById('caregiverLanguageLabel').textContent = t.language;
+  document.getElementById('caregiverFollow').textContent = t.follow;
+  document.getElementById('historyTitle').textContent = t.history;
+  document.getElementById('caregiverDemoTime').textContent = t.clock;
+  let status = t.waiting;
+  if (canCheckIn() && activeReply) {
+    if (isExplicit(activeReply.id)) status = t.reported;
+    else if (activeReply.id === 2) status = t.stop;
+    else status = t.unconfirmed;
+  }
+  document.getElementById('liveStatus').textContent = status;
+  document.getElementById('clarificationHistory').replaceChildren(...clarificationHistory.map(event => {
+    const li = document.createElement('li');
+    // Isolate quotation direction without changing the original string in state.
+    const quote = value => '\u2068' + value + '\u2069';
+    li.textContent = t.date + ' — ' + t.requested + ' · ' + t.original + ' : ' + quote(event.original)
+      + (event.locale !== code ? ' · ' + t.translated + ' : ' + quote(voices[code][event.id]) : '')
+      + ' · ' + t.question;
+    return li;
+  }));
+}
+document.getElementById('caregiverLanguage').addEventListener('change', event => {
+  const code = event.target.value;
+  if (!['auto','en','fr','es','ar'].includes(code)) return;
+  caregiverLocale = code;
+  renderFamily();
+});
+const simpleUI = {
+  "en": {
+    "skipLink": "Skip to main content",
+    "navFamily": "My reminder",
+    "navLabel": "Medicine details",
+    "navLab": "Test tools",
+    "sampleBadge": "Practice only",
+    "pageTitle": "Your medicine reminder",
+    "sampleNotice": "Practice with made-up data only. No real scan, medical advice or messages.",
+    "reviewStep": "1. Check the medicine details",
+    "readerTitle": "What does the sample label say?",
+    "labelIntro": "This is a made-up example. No photo is scanned, and no real medicine should be entered.",
+    "patientStep": "2. Answer the reminder",
+    "patientRole": "Mother \u00b7 Madrid, Spain",
+    "patientHint": "Choose one practice answer. Nothing is sent to a real person.",
+    "familyStep": "3. Family update",
+    "goCheckin": "Go to the practice reminder",
+    "labSummary": "Test tools (not part of patient care)",
+    "labIntro": "For demonstration only. Changing these scores changes the practice example, not a real label reading.",
+    "simTitle": "Try a clear or unclear sample",
+    "thresholdText": "Simulation rule: all three scores must be at least 85%. Unread or invalid fields block the reminder.",
+    "clearButton": "Reset to clear sample",
+    "blurButton": "Try unread amount (62%)",
+    "labTitle": "Test example replies",
+    "labIsolation": "These reply tests never update the patient or family panel. The three examples are in Spanish; technical results are in English.",
+    "safeCountLabel": "Safe cases tested:",
+    "failCountLabel": "False confirmations:",
+    "resetTests": "Reset reply tests",
+    "freeHint": "Test text only. Do not enter real medical information. Technical results appear in English.",
+    "freeLabel": "Example reply (EN / FR / ES / AR)",
+    "analyzeButton": "Test reply",
+    "clearFreetextButton": "Clear text",
+    "careCardTitle": "Bilingual Care Card \u00b7 ES / EN",
+    "cardSample": "Sample data \u00b7 24 Dec 2026 \u00b7 Madrid demo time",
+    "copySummaryButton": "Copy ES/EN summary",
+    "ready": "All three details are available in this example. You can try the reminder below.",
+    "blocked": "Reminder paused. One or more details are unclear. No reminder has been created.",
+    "question": "Ask the pharmacist to check: ",
+    "timeline": "Practice schedule: ",
+    "read": "Available in this example",
+    "missing": "Not read",
+    "score": "Simulated score",
+    "play": "Listen to the question",
+    "voiceFallback": "Voice unavailable. Read the question and choose an answer.",
+    "copied": "Copied. Sample summary only. Nothing was sent.",
+    "copyFailed": "Copy failed. Select and copy the text manually:"
+  },
+  "fr": {
+    "skipLink": "Aller au contenu principal",
+    "navFamily": "Mon rappel",
+    "navLabel": "D\u00e9tails du m\u00e9dicament",
+    "navLab": "Outils de test",
+    "sampleBadge": "Exercice uniquement",
+    "pageTitle": "Votre rappel de m\u00e9dicament",
+    "sampleNotice": "Exercice avec des donn\u00e9es fictives. Aucun vrai scan, avis m\u00e9dical ou message envoy\u00e9.",
+    "reviewStep": "1. V\u00e9rifier les d\u00e9tails du m\u00e9dicament",
+    "readerTitle": "Que dit cette \u00e9tiquette fictive ?",
+    "labelIntro": "Cet exemple est fictif. Aucune photo n\u2019est lue. Ne saisissez aucun vrai m\u00e9dicament.",
+    "patientStep": "2. R\u00e9pondre au rappel",
+    "patientRole": "M\u00e8re \u00b7 Madrid, Espagne",
+    "patientHint": "Choisissez une r\u00e9ponse d\u2019exercice. Rien n\u2019est envoy\u00e9 \u00e0 une vraie personne.",
+    "familyStep": "3. Nouvelles pour la famille",
+    "goCheckin": "Aller au rappel d\u2019exercice",
+    "labSummary": "Outils de test (hors suivi patient)",
+    "labIntro": "D\u00e9monstration uniquement. Ces scores modifient l\u2019exemple, pas la lecture d\u2019une vraie \u00e9tiquette.",
+    "simTitle": "Essayer un exemple lisible ou illisible",
+    "thresholdText": "R\u00e8gle de simulation : les trois scores doivent \u00eatre au moins de 85 %. Un champ illisible ou invalide bloque le rappel.",
+    "clearButton": "Revenir \u00e0 l\u2019exemple lisible",
+    "blurButton": "Essayer une quantit\u00e9 illisible (62 %)",
+    "labTitle": "Tester des exemples de r\u00e9ponses",
+    "labIsolation": "Ces tests de r\u00e9ponses ne modifient jamais les vues patient ou famille. Exemples en espagnol ; r\u00e9sultats techniques en anglais.",
+    "safeCountLabel": "Cas s\u00fbrs test\u00e9s :",
+    "failCountLabel": "Fausses confirmations :",
+    "resetTests": "R\u00e9initialiser les tests de r\u00e9ponses",
+    "freeHint": "Texte de test uniquement. Aucune donn\u00e9e m\u00e9dicale r\u00e9elle. R\u00e9sultats techniques en anglais.",
+    "freeLabel": "R\u00e9ponse fictive (EN / FR / ES / AR)",
+    "analyzeButton": "Tester la r\u00e9ponse",
+    "clearFreetextButton": "Effacer le texte",
+    "careCardTitle": "Carte de suivi bilingue \u00b7 ES / EN",
+    "cardSample": "Donn\u00e9es fictives \u00b7 24 d\u00e9c. 2026 \u00b7 heure de Madrid",
+    "copySummaryButton": "Copier le r\u00e9sum\u00e9 ES/EN",
+    "ready": "Les trois d\u00e9tails sont disponibles dans cet exemple. Vous pouvez essayer le rappel.",
+    "blocked": "Rappel en pause. Un ou plusieurs d\u00e9tails sont incertains. Aucun rappel n\u2019a \u00e9t\u00e9 cr\u00e9\u00e9.",
+    "question": "Demandez au pharmacien de v\u00e9rifier : ",
+    "timeline": "Planning d\u2019exercice : ",
+    "read": "Disponible dans cet exemple",
+    "missing": "Non lu",
+    "score": "Score simul\u00e9",
+    "play": "\u00c9couter la question",
+    "voiceFallback": "Voix indisponible. Lisez la question et choisissez une r\u00e9ponse.",
+    "copied": "Copi\u00e9. R\u00e9sum\u00e9 fictif uniquement. Rien n\u2019a \u00e9t\u00e9 envoy\u00e9.",
+    "copyFailed": "\u00c9chec de la copie. S\u00e9lectionnez et copiez le texte manuellement :"
+  },
+  "es": {
+    "skipLink": "Ir al contenido principal",
+    "navFamily": "Mi recordatorio",
+    "navLabel": "Datos del medicamento",
+    "navLab": "Herramientas de prueba",
+    "sampleBadge": "Solo pr\u00e1ctica",
+    "pageTitle": "Tu recordatorio de medicamento",
+    "sampleNotice": "Pr\u00e1ctica con datos ficticios. No hay escaneo real, consejo m\u00e9dico ni mensajes.",
+    "reviewStep": "1. Comprueba los datos del medicamento",
+    "readerTitle": "\u00bfQu\u00e9 dice esta etiqueta de ejemplo?",
+    "labelIntro": "Este ejemplo es ficticio. No se escanea ninguna foto. No introduzcas medicamentos reales.",
+    "patientStep": "2. Responde al recordatorio",
+    "patientRole": "Madre \u00b7 Madrid, Espa\u00f1a",
+    "patientHint": "Elige una respuesta de pr\u00e1ctica. No se env\u00eda nada a una persona real.",
+    "familyStep": "3. Informaci\u00f3n para la familia",
+    "goCheckin": "Ir al recordatorio de pr\u00e1ctica",
+    "labSummary": "Herramientas de prueba (fuera del seguimiento)",
+    "labIntro": "Solo demostraci\u00f3n. Estas puntuaciones cambian el ejemplo, no una lectura real.",
+    "simTitle": "Prueba un ejemplo legible o ilegible",
+    "thresholdText": "Regla de simulaci\u00f3n: las tres puntuaciones deben ser al menos del 85 %. Un dato ilegible o inv\u00e1lido bloquea el recordatorio.",
+    "clearButton": "Volver al ejemplo legible",
+    "blurButton": "Probar una cantidad ilegible (62 %)",
+    "labTitle": "Probar respuestas de ejemplo",
+    "labIsolation": "Estas pruebas nunca cambian los paneles del paciente o la familia. Ejemplos en espa\u00f1ol; resultados t\u00e9cnicos en ingl\u00e9s.",
+    "safeCountLabel": "Casos seguros probados:",
+    "failCountLabel": "Confirmaciones falsas:",
+    "resetTests": "Reiniciar pruebas de respuestas",
+    "freeHint": "Solo texto de prueba. No introduzcas datos m\u00e9dicos reales. Resultados t\u00e9cnicos en ingl\u00e9s.",
+    "freeLabel": "Respuesta de ejemplo (EN / FR / ES / AR)",
+    "analyzeButton": "Probar respuesta",
+    "clearFreetextButton": "Borrar texto",
+    "careCardTitle": "Tarjeta de seguimiento biling\u00fce \u00b7 ES / EN",
+    "cardSample": "Datos ficticios \u00b7 24 dic. 2026 \u00b7 hora de Madrid",
+    "copySummaryButton": "Copiar resumen ES/EN",
+    "ready": "Los tres datos est\u00e1n disponibles en este ejemplo. Puedes probar el recordatorio.",
+    "blocked": "Recordatorio en pausa. Uno o m\u00e1s datos no est\u00e1n claros. No se ha creado ning\u00fan recordatorio.",
+    "question": "Pide al farmac\u00e9utico que compruebe: ",
+    "timeline": "Horario de pr\u00e1ctica: ",
+    "read": "Disponible en este ejemplo",
+    "missing": "No le\u00eddo",
+    "score": "Puntuaci\u00f3n simulada",
+    "play": "Escuchar la pregunta",
+    "voiceFallback": "Voz no disponible. Lee la pregunta y elige una respuesta.",
+    "copied": "Copiado. Solo resumen de ejemplo. No se ha enviado nada.",
+    "copyFailed": "No se pudo copiar. Selecciona y copia el texto manualmente:"
+  },
+  "ar": {
+    "skipLink": "\u0627\u0646\u062a\u0642\u0644 \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0631\u0626\u064a\u0633\u064a",
+    "navFamily": "\u0627\u0644\u062a\u0630\u0643\u064a\u0631 \u0627\u0644\u062e\u0627\u0635 \u0628\u064a",
+    "navLabel": "\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u062f\u0648\u0627\u0621",
+    "navLab": "\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631",
+    "sampleBadge": "\u0644\u0644\u062a\u062f\u0631\u064a\u0628 \u0641\u0642\u0637",
+    "pageTitle": "\u062a\u0630\u0643\u064a\u0631\u0643 \u0628\u0627\u0644\u062f\u0648\u0627\u0621",
+    "sampleNotice": "\u062a\u062f\u0631\u064a\u0628 \u0628\u0628\u064a\u0627\u0646\u0627\u062a \u062e\u064a\u0627\u0644\u064a\u0629 \u0641\u0642\u0637. \u0644\u0627 \u064a\u0648\u062c\u062f \u0645\u0633\u062d \u062d\u0642\u064a\u0642\u064a \u0623\u0648 \u0646\u0635\u064a\u062d\u0629 \u0637\u0628\u064a\u0629 \u0623\u0648 \u0631\u0633\u0627\u0626\u0644.",
+    "reviewStep": "1. \u062a\u062d\u0642\u0642 \u0645\u0646 \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u062f\u0648\u0627\u0621",
+    "readerTitle": "\u0645\u0627\u0630\u0627 \u062a\u0642\u0648\u0644 \u0647\u0630\u0647 \u0627\u0644\u0645\u0644\u0635\u0642\u0629 \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a\u0629\u061f",
+    "labelIntro": "\u0647\u0630\u0627 \u0645\u062b\u0627\u0644 \u062e\u064a\u0627\u0644\u064a. \u0644\u0627 \u064a\u062a\u0645 \u0645\u0633\u062d \u0623\u064a \u0635\u0648\u0631\u0629. \u0644\u0627 \u062a\u062f\u062e\u0644 \u0623\u062f\u0648\u064a\u0629 \u062d\u0642\u064a\u0642\u064a\u0629.",
+    "patientStep": "2. \u0623\u062c\u0628 \u0639\u0646 \u0627\u0644\u062a\u0630\u0643\u064a\u0631",
+    "patientRole": "\u0627\u0644\u0623\u0645 \u00b7 \u0645\u062f\u0631\u064a\u062f\u060c \u0625\u0633\u0628\u0627\u0646\u064a\u0627",
+    "patientHint": "\u0627\u062e\u062a\u0631 \u0625\u062c\u0627\u0628\u0629 \u0644\u0644\u062a\u062f\u0631\u064a\u0628. \u0644\u0627 \u064a\u062a\u0645 \u0625\u0631\u0633\u0627\u0644 \u0634\u064a\u0621 \u0625\u0644\u0649 \u0634\u062e\u0635 \u062d\u0642\u064a\u0642\u064a.",
+    "familyStep": "3. \u062a\u062d\u062f\u064a\u062b \u0644\u0644\u0639\u0627\u0626\u0644\u0629",
+    "goCheckin": "\u0627\u0646\u062a\u0642\u0644 \u0625\u0644\u0649 \u0627\u0644\u062a\u0630\u0643\u064a\u0631 \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a",
+    "labSummary": "\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631 (\u062e\u0627\u0631\u062c \u0645\u062a\u0627\u0628\u0639\u0629 \u0627\u0644\u0645\u0631\u064a\u0636)",
+    "labIntro": "\u0644\u0644\u0639\u0631\u0636 \u0641\u0642\u0637. \u062a\u063a\u064a\u0631 \u0647\u0630\u0647 \u0627\u0644\u062f\u0631\u062c\u0627\u062a \u0627\u0644\u0645\u062b\u0627\u0644 \u0627\u0644\u062a\u062c\u0631\u064a\u0628\u064a \u0648\u0644\u064a\u0633 \u0642\u0631\u0627\u0621\u0629 \u0645\u0644\u0635\u0642 \u062d\u0642\u064a\u0642\u064a.",
+    "simTitle": "\u062c\u0631\u0628 \u0645\u062b\u0627\u0644\u0627 \u0648\u0627\u0636\u062d\u0627 \u0623\u0648 \u063a\u064a\u0631 \u0648\u0627\u0636\u062d",
+    "thresholdText": "\u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0643\u0627\u0629: \u064a\u062c\u0628 \u0623\u0646 \u062a\u0643\u0648\u0646 \u0627\u0644\u062f\u0631\u062c\u0627\u062a \u0627\u0644\u062b\u0644\u0627\u062b 85\u066a \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644. \u0623\u064a \u062d\u0642\u0644 \u063a\u064a\u0631 \u0645\u0642\u0631\u0648\u0621 \u0623\u0648 \u063a\u064a\u0631 \u0635\u0627\u0644\u062d \u064a\u0648\u0642\u0641 \u0627\u0644\u062a\u0630\u0643\u064a\u0631.",
+    "clearButton": "\u0627\u0644\u0639\u0648\u062f\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u062b\u0627\u0644 \u0627\u0644\u0648\u0627\u0636\u062d",
+    "blurButton": "\u062c\u0631\u0628 \u0643\u0645\u064a\u0629 \u063a\u064a\u0631 \u0645\u0642\u0631\u0648\u0621\u0629 (62\u066a)",
+    "labTitle": "\u0627\u062e\u062a\u0628\u0627\u0631 \u0625\u062c\u0627\u0628\u0627\u062a \u062a\u062c\u0631\u064a\u0628\u064a\u0629",
+    "labIsolation": "\u0644\u0627 \u062a\u063a\u064a\u0631 \u0647\u0630\u0647 \u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631\u0627\u062a \u0644\u0648\u062d\u062a\u064a \u0627\u0644\u0645\u0631\u064a\u0636 \u0648\u0627\u0644\u0639\u0627\u0626\u0644\u0629. \u0627\u0644\u0623\u0645\u062b\u0644\u0629 \u0628\u0627\u0644\u0625\u0633\u0628\u0627\u0646\u064a\u0629 \u0648\u0627\u0644\u0646\u062a\u0627\u0626\u062c \u0627\u0644\u062a\u0642\u0646\u064a\u0629 \u0628\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629.",
+    "safeCountLabel": "\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0627\u0644\u0622\u0645\u0646\u0629 \u0627\u0644\u0645\u062e\u062a\u0628\u0631\u0629:",
+    "failCountLabel": "\u0627\u0644\u062a\u0623\u0643\u064a\u062f\u0627\u062a \u0627\u0644\u062e\u0627\u0637\u0626\u0629:",
+    "resetTests": "\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637 \u0627\u062e\u062a\u0628\u0627\u0631\u0627\u062a \u0627\u0644\u0625\u062c\u0627\u0628\u0629",
+    "freeHint": "\u0646\u0635 \u0644\u0644\u0627\u062e\u062a\u0628\u0627\u0631 \u0641\u0642\u0637. \u0644\u0627 \u062a\u062f\u062e\u0644 \u0628\u064a\u0627\u0646\u0627\u062a \u0637\u0628\u064a\u0629 \u062d\u0642\u064a\u0642\u064a\u0629. \u0627\u0644\u0646\u062a\u0627\u0626\u062c \u0627\u0644\u062a\u0642\u0646\u064a\u0629 \u0628\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629.",
+    "freeLabel": "\u0625\u062c\u0627\u0628\u0629 \u062a\u062c\u0631\u064a\u0628\u064a\u0629 (EN / FR / ES / AR)",
+    "analyzeButton": "\u0627\u062e\u062a\u0628\u0631 \u0627\u0644\u0625\u062c\u0627\u0628\u0629",
+    "clearFreetextButton": "\u0627\u0645\u0633\u062d \u0627\u0644\u0646\u0635",
+    "careCardTitle": "\u0628\u0637\u0627\u0642\u0629 \u0645\u062a\u0627\u0628\u0639\u0629 \u062b\u0646\u0627\u0626\u064a\u0629 \u0627\u0644\u0644\u063a\u0629 \u00b7 ES / EN",
+    "cardSample": "\u0628\u064a\u0627\u0646\u0627\u062a \u062e\u064a\u0627\u0644\u064a\u0629 \u00b7 24 \u062f\u064a\u0633\u0645\u0628\u0631 2026 \u00b7 \u062a\u0648\u0642\u064a\u062a \u0645\u062f\u0631\u064a\u062f",
+    "copySummaryButton": "\u0627\u0646\u0633\u062e \u0645\u0644\u062e\u0635 ES/EN",
+    "ready": "\u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u062b\u0644\u0627\u062b \u0645\u062a\u0627\u062d\u0629 \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u0645\u062b\u0627\u0644. \u064a\u0645\u0643\u0646\u0643 \u062a\u062c\u0631\u0628\u0629 \u0627\u0644\u062a\u0630\u0643\u064a\u0631.",
+    "blocked": "\u0627\u0644\u062a\u0630\u0643\u064a\u0631 \u0645\u062a\u0648\u0642\u0641. \u0628\u0639\u0636 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u063a\u064a\u0631 \u0648\u0627\u0636\u062d\u0629. \u0644\u0645 \u064a\u062a\u0645 \u0625\u0646\u0634\u0627\u0621 \u0623\u064a \u062a\u0630\u0643\u064a\u0631.",
+    "question": "\u0627\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0635\u064a\u062f\u0644\u064a \u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646: ",
+    "timeline": "\u062c\u062f\u0648\u0644 \u0627\u0644\u062a\u062f\u0631\u064a\u0628: ",
+    "read": "\u0645\u062a\u0627\u062d \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u0645\u062b\u0627\u0644",
+    "missing": "\u063a\u064a\u0631 \u0645\u0642\u0631\u0648\u0621",
+    "score": "\u062f\u0631\u062c\u0629 \u0645\u062d\u0627\u0643\u0627\u0629",
+    "play": "\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0633\u0624\u0627\u0644",
+    "voiceFallback": "\u0627\u0644\u0635\u0648\u062a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d. \u0627\u0642\u0631\u0623 \u0627\u0644\u0633\u0624\u0627\u0644 \u0648\u0627\u062e\u062a\u0631 \u0625\u062c\u0627\u0628\u0629.",
+    "copied": "\u062a\u0645 \u0627\u0644\u0646\u0633\u062e. \u0645\u0644\u062e\u0635 \u062a\u062c\u0631\u064a\u0628\u064a \u0641\u0642\u0637. \u0644\u0645 \u064a\u062a\u0645 \u0625\u0631\u0633\u0627\u0644 \u0634\u064a\u0621.",
+    "copyFailed": "\u062a\u0639\u0630\u0631 \u0627\u0644\u0646\u0633\u062e. \u062d\u062f\u062f \u0627\u0644\u0646\u0635 \u0648\u0627\u0646\u0633\u062e\u0647 \u064a\u062f\u0648\u064a\u0627:"
+  }
+};
+function validScore(n){ return Number.isFinite(n) && n >= 85 && n <= 100; }
+function canCheckIn(){
+  const c = sourceData.confidence;
+  return !isBlurred && Array.isArray(c) && c.length === 3 &&
+    [0,1,2].every(k => validScore(c[k]));
+}
+function stopVoice(){
+  voiceGeneration++;
+  if(synth) synth.cancel();
+}
+function showReply(){
+  const code = document.documentElement.lang;
+  const i = activeReply?.id;
+  const visible = canCheckIn() && i !== undefined;
+  const status = document.getElementById('checkinStatus');
+  const note = document.getElementById('safetyNote');
+  if(status) status.textContent = visible ? voices[code][6]+voices[code][i] : '';
+  if(note) note.textContent = visible ? safetyNotes[code][i] : '';
+  const waiting = {en:'Awaiting response',fr:'En attente',es:'En espera',ar:'\u0641\u064a \u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0631\u062f'};
+  const blocked = {en:'Reminder blocked',fr:'Rappel bloqué',es:'Recordatorio bloqueado',ar:'\u062a\u0645 \u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u062a\u0630\u0643\u064a\u0631'};
+  document.getElementById('reminder').textContent = simpleUI[code].blocked;
+  document.getElementById('motherStatus').textContent =
+    !canCheckIn() ? simpleUI[code].blocked : visible ? voices[code][i] : waiting[code];
+  document.getElementById('careCard').hidden = !(visible && isExplicit(i));
+  renderFamily();
+}
+        const passed = new Set();
+        const failed = new Set();
+
+        function buildSummaryText() {
+            return "Bilingual Care Card · ES / EN\n"
+                + "Sample data · 24 Dec 2026 · Madrid demo time\n"
+                + "ES · La paciente indicó que tomó su medicamento a las 08:03.\n"
+                + "EN · Patient reported taking medication at 08:03 AM.\n"
+                + "Autoinforme · Self-reported";
+        }
+
+        async function copySummary() {
+if (!activeReply || !isExplicit(activeReply.id) || !canCheckIn()) return;
+const request = activeReply;
+const output = document.getElementById('copyOutput');
+            var text = buildSummaryText();
+            try {
+                await navigator.clipboard.writeText(text);
+if(request !== activeReply) return;
+output.lang = document.documentElement.lang;
+output.dir = output.lang === 'ar' ? 'rtl' : 'ltr';
+output.textContent = simpleUI[output.lang].copied;
+            } catch (error) {
+if(request !== activeReply) return;
+output.lang = document.documentElement.lang;
+output.dir = output.lang === 'ar' ? 'rtl' : 'ltr';
+output.innerHTML = simpleUI[output.lang].copyFailed + "\n"
+                    + '<textarea readonly style="width:100%;height:110px;" onclick="this.select()">' + text.replace(/</g, '&lt;') + '</textarea>';
+            }
+        }
+
+        document.getElementById('copySummaryButton').addEventListener('click', copySummary);
+
+        function displayLabel() {
+            const lang = document.documentElement.lang;
+            const t = simpleUI[lang];
+            const values = [sourceData.name, sourceData.amount, sourceData.time];
+            const available = values.map((_,i) => validScore(sourceData.confidence[i]) && !(isBlurred && i === 1));
+            document.getElementById('labelOutput').replaceChildren(...values.map((value,i) => {
+                const card = document.createElement('div');
+                card.className = 'field-card';
+                card.dataset.missing = String(!available[i]);
+                const name = document.createElement('span'); name.className = 'field-name'; name.textContent = translations[lang][2+i];
+                const val = document.createElement('span'); val.className = 'field-value'; val.dir = 'auto'; val.textContent = available[i] ? value : t.missing;
+                const status = document.createElement('span'); status.className = 'field-state'; status.textContent = available[i] ? t.read : ''; status.hidden = !available[i];
+                card.replaceChildren(name,val,status);
+                return card;
+            }));
+            document.getElementById('sampleLabel').textContent = values.map((value,i) => available[i] ? value : t.missing).join(' / ');
+            for (let i=0;i<3;i++) {
+                const score = sourceData.confidence[i];
+                document.getElementById('scoreLabel'+i).textContent = translations[lang][2+i] + ' — ' + t.score;
+                const control = document.getElementById('score'+i);
+                control.value = String(score);
+                control.disabled = isBlurred && i === 1;
+                document.getElementById('scoreReadout'+i).textContent = Number.isFinite(score) ? score + '%' : t.missing;
+            }
+            computeQuestionAndTimeline();
+        }
+
+        for(let i=0;i<3;i++) document.getElementById('score'+i).addEventListener('change', event => updateConfidence(i,event.target.value));
+
+        function updateConfidence(index, newConfidence) {
+            resetDashboard();
+            sourceData.confidence[index] = Number(newConfidence);
+            displayLabel();
+        }
+
+        function computeQuestionAndTimeline() {
+            const allRead = canCheckIn();
+            const lang = document.documentElement.lang, t = simpleUI[lang];
+            const status = document.getElementById('reviewStatus');
+            document.getElementById('reviewMessage').textContent = allRead ? t.ready : '';
+            status.dataset.blocked = String(!allRead);
+            document.getElementById('goCheckin').hidden = !allRead;
+            document.getElementById('patientHint').hidden = !allRead;
+            const question = document.getElementById('question');
+            const timeline = document.getElementById('timeline');
+            const reminder = document.getElementById('reminder');
+            if (!allRead) {
+                const missingFields = [0,1,2].filter(index => !validScore(sourceData.confidence[index]) || (isBlurred && index === 1)).map(index => translations[lang][index + 2]).join(', ');
+                timeline.replaceChildren();
+                question.textContent = t.question + missingFields;
+                question.style.display = 'block';
+                timeline.style.display = 'none';
+                reminder.style.display = 'block';
+            } else {
+                question.textContent = '';
+                question.style.display = 'none';
+                timeline.style.display = 'block';
+                timeline.textContent = t.timeline + [sourceData.time, sourceData.name, sourceData.amount].join(' · ');
+                reminder.style.display = 'none';
+            }
+            drawCheckin(allRead);
+        }
+
+        function drawCheckin(ok) {
+            const checkinDiv = document.getElementById('checkin');
+            const safetyNote = document.getElementById('safetyNote');
+            safetyNote && (safetyNote.innerText = '');
+
+            if (!ok) {
+                checkinDiv.innerHTML = '';
+showReply(); return;
+            }
+            checkinDiv.innerHTML = `
+                <div id="checkinQuestion"></div>
+                <div class="reply-buttons">
+                    <button id="replyPlay">Play</button>
+                    <button id="replyAlmost">Almost</button>
+                    <button id="replyYes">Yes</button>
+                    <button id="replyLater">Later</button>
+                    <button id="replyNo">No</button>
+                </div>
+                <div id="checkinStatus"></div>
+                <div id="safetyNote" class="safety-note" role="status"></div>
+            `;
+
+            const lang = document.documentElement.lang;
+            const question = voices[lang][0];
+            document.getElementById('checkinQuestion').innerText = question;
+            ['replyPlay','replyAlmost','replyYes','replyLater','replyNo'].forEach((id,i) => document.getElementById(id).innerText = voices[lang][i + 1]);
+
+            document.getElementById('replyPlay').textContent = simpleUI[lang].play;
+            document.getElementById('replyPlay').onclick = () => speak(question);
+            document.getElementById('replyAlmost').onclick = () => respond(2);
+            document.getElementById('replyYes').onclick = () => respond(3);
+            document.getElementById('replyLater').onclick = () => respond(4);
+document.getElementById('replyNo').onclick = () => respond(5);
+showReply();
+        }
+
+        function resetDashboard() {
+stopVoice(); activeReply = null; clarificationHistory = [];
+document.getElementById('copyOutput').replaceChildren();
+            renderFamily();
+            document.getElementById('motherStatus').innerText = 'Mother panel: Awaiting response. (Same-screen simulation)';
+            document.getElementById('careCard').hidden = true;
+        }
+
+        function isExplicit(i) {
+            return i === 3;
+        }
+
+        function respond(i) {
+if (!canCheckIn() || ![2,3,4,5].includes(i)) return;
+stopVoice();
+const locale = document.documentElement.lang;
+activeReply = { id:i, locale, original:voices[locale][i] };
+document.getElementById('copyOutput').replaceChildren();
+// Append only when the user actually answers ambiguously. Never on a locale change.
+if (i === 2) clarificationHistory.push(Object.freeze({
+  id: i, locale, original: activeReply.original, demoTimestamp: '2026-12-24T08:02:00+01:00'
+}));
+showReply();
+        }
+
+        function testSafety(testId) {
+            const rejected = !isExplicit(testId);
+            const reason = {
+                2: 'Ambiguous · Ask for clarification',
+                4: 'Future intent',
+                5: 'Negative reply'
+            }[testId];
+            document.getElementById('result' + testId).textContent = rejected ? reason + ' · Intake unconfirmed' : 'FAIL · Unsafe decision';
+            if (rejected) {
+                passed.add(testId);
+                failed.delete(testId);
+            } else {
+                failed.add(testId);
+            }
+            document.getElementById('distinctSafeCount').textContent = passed.size + '/3';
+            document.getElementById('failedCount').textContent = failed.size;
+        }
+
+        function resetTests() {
+            passed.clear();
+            failed.clear();
+            document.getElementById('result2').textContent = '';
+            document.getElementById('result4').textContent = '';
+            document.getElementById('result5').textContent = '';
+            document.getElementById('distinctSafeCount').textContent = '0/3';
+            document.getElementById('failedCount').textContent = '0';
+        }
+
+        document.getElementById('testAlmost').onclick = () => testSafety(2);
+        document.getElementById('testLater').onclick = () => testSafety(4);
+        document.getElementById('testNo').onclick = () => testSafety(5);
+
+        function speak(text) {
+            try {
+                if (synth.speaking) {
+                    synth.cancel();
+                }
+                const utterance = new SpeechSynthesisUtterance(text);
+                const lang = document.documentElement.lang;
+                utterance.lang = voices[lang][8];
+const version = ++voiceGeneration;
+utterance.onerror = () => {
+  if(version === voiceGeneration && canCheckIn()) updateStatus(simpleUI[lang].voiceFallback);
+};
+                synth.speak(utterance);
+            } catch (error) {
+                updateStatus(simpleUI[document.documentElement.lang].voiceFallback);
+            }
+        }
+
+        function updateStatus(message) {
+const el = document.getElementById('checkinStatus');
+if(el && !activeReply) el.textContent = message;
+        }
+
+        function setLanguage(lang) {
+if (!['en','fr','es','ar'].includes(lang)) {
+                return;
+            }
+stopVoice();
+document.documentElement.lang = lang;
+document.documentElement.dir = 'ltr';
+for(const el of document.querySelectorAll('.mother-card, #checkin, .label-review, .page-head, header nav, .lab-shell, #careCardTitle, #cardSample, #copySummaryButton')){
+  el.lang = lang;
+  el.dir = lang === 'ar' ? 'rtl' : 'ltr';
+}
+            document.getElementById('slogan').innerText = translations[lang][0];
+            for (const [id, value] of Object.entries(simpleUI[lang])) {
+                const node = document.getElementById(id);
+                if (node && id !== 'question' && id !== 'timeline') node.textContent = value;
+            }
+            const dir = lang === 'ar' ? 'rtl' : 'ltr';
+            // Keep the grid stable; localize direction of patient, label and lab individually.
+            for(const id of ['patientAnchor','labelAnchor','safetyAnchor','pageTitle','sampleNotice','careCardTitle','cardSample','copySummaryButton']) {
+                const node=document.getElementById(id); node.lang=lang; node.dir=dir;
+            }
+            displayLabel();
+            document.querySelectorAll('header button[data-lang]').forEach(btn => {
+                btn.setAttribute('aria-pressed', btn.dataset.lang === lang);
+            });
+        }
+
+        document.getElementById('clearButton').addEventListener('click', () => {
+            resetDashboard();
+            isBlurred = false;
+            sourceData.confidence = [99, 96, 98];
+            displayLabel();
+        });
+
+        document.getElementById('blurButton').addEventListener('click', () => {
+            resetDashboard();
+            isBlurred = true;
+            sourceData.confidence[1] = 62; // Lock amount to 62%
+            displayLabel();
+        });
+
+        document.querySelectorAll('header button[data-lang]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setLanguage(btn.dataset.lang);
+            });
+        });
+
+        document.getElementById('navLab').addEventListener('click', () => { document.getElementById('safetyAnchor').open = true; });
+        setLanguage('en'); // Default language
+
+    </script>
+</body>
+</html>

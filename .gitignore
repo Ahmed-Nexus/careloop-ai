@@ -1,0 +1,32 @@
+# Local account data, test mail and database files
+data/
+outbox/
+*.sqlite*
+*.db
+*.db-*
+*.sql
+*.dump
+*.bak
+
+# Private configuration and signing material
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+.npmrc
+
+# Runtime output and browser evidence may include private session details
+node_modules/
+coverage/
+browser-artifacts/
+test-results/
+playwright-report/
+*.har
+*.log
+*.trace
+*.zip
+*.bundle
+.DS_Store

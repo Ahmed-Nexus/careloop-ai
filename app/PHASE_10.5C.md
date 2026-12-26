@@ -1,0 +1,14 @@
+# 10.5C — daily check-in reminders and local voice
+
+Synthetic loopback prototype; not a medication administration or emergency alarm service. No real health data.
+
+## Actual reminders
+- A verified patient explicitly schedules a selected, reviewed medication with an IANA time zone. The time is exactly the approved label time; no dose/frequency is inferred. The daily check-in frequency is a user choice, not a treatment schedule. Enabling after today's minute starts tomorrow.
+- SQLite stores schedules and per-local-date occurrences. A real server interval (15 seconds) creates due occurrences, and authenticated polling (5 seconds) surfaces them while the app is signed in and open. A restart preserves the schedule and deduplication. The current day can catch up after downtime; no prior-day backlog. DST skipped minutes become due after the gap; repeated minutes cannot duplicate the same local date.
+- One occurrence per medication/revision/date. Dismissal is not a check-in or proof of ingestion; it suppresses the alert that day only. A new day generates a fresh alert independently of the previous report. Label update, safety reset or reduced confidence invalidates the schedule; re-review and explicitly schedule again. Family receives only existing consent-scoped statuses/history, not private schedules.
+- Optional desktop notification permission is requested only after explicit action. A generic message contains no medication/health fields, and the server claims each occurrence at most once. The in-app banner remains available if a desktop notification fails. No background push/closed-app or guaranteed OS delivery.
+
+## Voice and accessible UX
+- Speech synthesis chooses a local browser voice matching EN/FR/AR/ES (no remote fallback); slow, readable question and selected fictional medication. Availability depends on installed local voices.
+- Dictation uses browser SpeechRecognition only when explicit on-device processing and the corresponding language pack are available. No automatic pack installation, cloud recognition or audio storage. The transcript remains a draft, never submitted automatically; even typed affirmative text requires the existing explicit confirmation action. On navigation, locale change, refresh or sign-out, active voice is canceled. Button and typed alternatives remain available.
+- Real Chromium tests use a controlled server clock to exercise the real scheduler, and deterministic browser API adapters to verify notification and speech contracts, not physical audio or OS delivery. API tests verify real timer creation without an API poll, persistence, owner isolation, threshold and reset. Device-specific voice packs, microphone, physical audio, desktop OS notification, mobile background push, genuine email, production and Studio Live Preview are unvalidated.
