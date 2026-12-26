@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="266" viewBox="0 0 900 266" role="img" aria-labelledby="title desc">
+  <title id="title">CareLoop OCR threshold: 84 percent stops, 85 percent still needs review</title>
+  <desc id="desc">Two horizontal confidence bars. An 84 percent field is below the 85 percent gate and stays unread. An 85 percent field meets the prototype gate but still requires a patient to compare all fields with the fictional image before the reminder can be enabled.</desc>
+  <rect width="900" height="266" rx="20" fill="#f3f8f4"/>
+  <text x="34" y="38" fill="#153c37" font-family="Arial,sans-serif" font-size="22" font-weight="700">The 85% gate is per field</text>
+  <text x="34" y="64" fill="#45635d" font-family="Arial,sans-serif" font-size="14">Prototype OCR score, not a clinical probability</text>
+  <line x1="662" y1="86" x2="662" y2="218" stroke="#173f39" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="662" y="83" text-anchor="middle" fill="#173f39" font-family="Arial,sans-serif" font-size="14" font-weight="700">85%</text>
+  <text x="34" y="119" fill="#153c37" font-family="Arial,sans-serif" font-size="18" font-weight="700">84%</text>
+  <rect x="102" y="95" width="660" height="34" rx="8" fill="#e3e9e4"/>
+  <rect x="102" y="95" width="554.4" height="34" rx="8" fill="#b65048"/>
+  <text x="786" y="117" fill="#8d2e2a" font-family="Arial,sans-serif" font-size="17" font-weight="700">STOP</text>
+  <text x="34" y="173" fill="#153c37" font-family="Arial,sans-serif" font-size="18" font-weight="700">85%</text>
+  <rect x="102" y="149" width="660" height="34" rx="8" fill="#e3e9e4"/>
+  <rect x="102" y="149" width="561" height="34" rx="8" fill="#126b5d"/>
+  <text x="786" y="171" fill="#12584d" font-family="Arial,sans-serif" font-size="15" font-weight="700">Review</text>
+  <text x="34" y="225" fill="#45635d" font-family="Arial,sans-serif" font-size="15">Missing or conflicting text stays unread at any score. All three fields need an explicit comparison.</text>
+</svg>
