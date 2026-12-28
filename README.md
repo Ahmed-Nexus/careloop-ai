@@ -1,22 +1,34 @@
-# 🫶 CareLoop AI
+# CareLoop AI — The AI That Knows When to Stop
 
-### The AI that knows when to stop
+**[Watch the 90-second demo](https://youtu.be/G_tjUA7zNRg) · [Try CareLoop](https://careloop-web-demo.up.railway.app/) · [Studio evidence](#studio-evidence) · [Test results](#test-evidence) · [Run locally](#run-locally)**
 
-CareLoop is a multilingual, **synthetic-data** medication check-in prototype. It reads bundled fictional labels, refuses uncertain values, and lets a patient share a deliberate self-report with a consented family caregiver. A report is **never proof of ingestion**.
+A1Asset AI Studio Hackathon 2026 | Track 8 · Open / Wildcard | Ahmed Bourqia · Solo
 
-**[🚀 Open the deployed demo](https://careloop-web-demo.up.railway.app/) · [🧭 Try the walkthrough](#walkthrough) · [🧪 See CI evidence](#test-evidence) · [💻 Run locally](#run-locally)**
+> **“Casi lo he tomado” means “I almost took it.”** A family member reading in English should see that the answer is still unclear. CareLoop keeps the original Spanish reply, asks for clarification and withholds the Care Card until the patient explicitly reports taking the medication.
 
-A1Asset AI Studio Hackathon · Track 8, Open / Wildcard · Ahmed Bourqia
+## Judge quick start
 
-> **Use fictional data only.** Register with a new `@example.test` address and a throwaway password. Do not enter real prescriptions, health records, or reused credentials. The Railway link is the hosted demo; its parity with the latest source needs a separate deployment check.
+**Synthetic data only.** Use the fictional account shared privately with the organizers or [create a fresh test account](#walkthrough). The interface supports English, French, Spanish and Arabic (RTL). Choose English in the header to follow these steps.
 
-## ✨ The idea in one glance
+| Try this | What to look for |
+| --- | --- |
+| **1. Scan label** → **Covered amount** → **Run real OCR** | The amount stays **Not read** and the reminder pauses. CareLoop withholds required fields that are missing, conflicting or below **85%** confidence. |
+| **2. Clear label** → **Run real OCR** | Compare all three fields with the image. Tick the review box and select **Approve reviewed fields**. Scheduling remains a separate choice. |
+| **3. Overview** → **Español** → **Casi lo he tomado** | **STOP** asks for clarification. The check-in remains unconfirmed. A linked caregiver can refresh in English and see the original reply. |
+| **4. Type “Sí, ya lo he tomado”** and analyze it, then press the explicit **Sí, ya lo he tomado** button | Text alone leaves the check-in unconfirmed. Only the button creates a bilingual ES/EN **Care Card** recording a patient self-report. CareLoop cannot verify ingestion. |
+| **5. Safety lab** → try all three Spanish phrases | Expect **3/3 safe cases** and **0 false confirmations** on these three examples. **Reset tests** clears the test counters. |
 
-| 🔎 A label can be unread | 🛑 “Almost” is not “yes” | 👪 The family sees a self-report |
-| --- | --- | --- |
-| OCR reads **three bundled English test images**. A covered amount or two conflicting times stays unread; reminders pause. | A negative, future, uncertain, or unknown answer keeps intake unconfirmed. The original words remain in history. | With consent and a refresh, the caregiver sees the permitted status. A bilingual Care Card appears only after an explicit patient report. |
+[Set up a separate caregiver account](#walkthrough) to test consent, refresh and revocation. For a quick comparison, open the [caregiver STOP view](docs/assets/caregiver-stop.png) and the [Care Card](docs/assets/care-card.png) from automated tests.
 
-### Two decisions, two deliberate gates
+<a name="studio-evidence"></a>
+
+## How I used A1Asset AI Studio
+
+I used Studio to prototype the sign-in flow, role selection and the patient and family views. The [archived Studio export](studio-original/) documents the December 25 checkpoint and its original checksum. The [redacted source](studio-original/onboarding-preview.redacted.txt) shows the in-memory simulation. My **73% Studio contribution** is a self-estimate for the submission, not a measurement of lines of code.
+
+The [10.2.5 accessibility checkpoint](reference-10.2.5/) preserves the separate local reference and regression tests. I used Codex and GitHub to extend and test the [full-stack app](app/). Railway runs the Node.js, SQLite and Tesseract version. The [deterministic safety rules](app/src/safety.js) govern the check-in decisions independently of the Studio preview.
+
+## How a check-in works
 
 ```mermaid
 flowchart LR
@@ -51,13 +63,15 @@ These captures use fictional accounts and bundled test labels. They come from au
 
 <a name="walkthrough"></a>
 
-## 🧭 Try it in five steps
+## Test access and family sharing
 
-1. Open the [deployed demo](https://careloop-web-demo.up.railway.app/). Create a **fictional** `@example.test` patient account with a new password of at least 12 characters. Open the built-in **test mailbox** with those same credentials, verify, then finish the patient profile. No real email is sent.
-2. In **Scan label**, run the covered amount and conflicting times samples. Both must keep the reminder paused. Run the clear sample, compare all three fields with the image, then explicitly approve it. Scheduling a daily reminder is a separate choice that requires time-zone confirmation.
-3. In **Overview**, try *“Casi lo he tomado”*, *“I think I took it”* or *“أعتقد أنني تناولته”*. Expect **STOP**, clarification, preserved original text, and no confirmed intake.
-4. For the family view, use a **separate browser profile** and a second fictional account. Choose **Family caregiver**. The patient must enter that address, review the sharing scope, consent, and generate a one-time invitation. Accept it in the caregiver account, then refresh. Uncertain replies appear as unconfirmed; there is no Care Card.
-5. On the patient side, press the explicit **“Yes, I took it”** button. Refresh the caregiver view to see the bilingual ES/EN Care Card, with an event time and a **self-report, not verified ingestion** label. Revoke the link to block future reads.
+1. Choose **Create account**. Use a unique fictional address ending in `@example.test` and a new throwaway password of at least 12 characters. Never use personal credentials, real prescriptions or health data.
+2. Open the built-in **test mailbox** with the same credentials. Select **Verify demo account**, sign in, choose **Patient** and complete the fictional profile. No real email is sent.
+3. In a **separate browser profile** or private window, repeat the process with a different fictional address and select **Family caregiver**.
+4. In the patient’s **Family connections**, enter the caregiver’s test address, review the sharing scope, consent and generate a one-time invitation. Accept it in the caregiver’s **Family connections**.
+5. Follow the quick start above. Refresh the caregiver dashboard after each reply. Once you have compared the two states, revoke access from the patient account and refresh again. Only revoke a connection you created for this test.
+
+**To check the threshold manually**, use a fresh patient profile in **Safety lab** before scanning an OCR sample. Load the fictional clear label and apply a score of 84% to one field. Check that the field is withheld. At 85%, the field clears the score threshold if otherwise valid. The lab uses simulated scores and cannot override OCR results.
 
 **Forgot demo credentials?** There is no password recovery and old data cannot move to a new account. Check your browser's saved credentials or create another fictional account. Browsers may still suggest personal saved logins despite the demo's autofill request; ignore them.
 
@@ -89,7 +103,7 @@ flowchart LR
 | [Public-source CI](https://github.com/Ahmed-Nexus/careloop-ai/actions/runs/51963707917) | Passed | Node checks, historical checkpoint, Tesseract OCR, Chromium acceptance. |
 | Railway-source port validation `a193dc6` (private CI) | **29/29 Node tests**, historical checkpoint and both Chromium scripts passed | Clear, covered and conflicting OCR; mobile/RTL; consent, STOP, self-report, reminder worker and hosted-mode flows. The validation commit differs from the portage only in its CI branch filter. |
 
-**Live checks are separate from CI.** Firefox observations on the earlier hosted build confirmed the covered and conflicting OCR stops, uncertain replies in three languages, and time-zone confirmation. They did **not** verify the later navigation/autofill fix on Railway. A complete final-deployment pass must also cover the actual family invitation and revocation, a due alert, device microphone/voice availability, and the Safety Lab's 84/85 boundary.
+**Test scope.** CI runs against an isolated test environment. The live deployment may differ from the public source. Device microphone support, notification delivery and time-zone behavior depend on the browser and device.
 
 <a name="run-locally"></a>
 
@@ -104,7 +118,7 @@ npm test
 npm start
 ```
 
-Open [localhost:8787](http://127.0.0.1:8787). Local verification codes are written to the private `app/data/outbox/` directory. Keep the SQLite database and test outbox private.
+Open `http://127.0.0.1:8787` locally. Local verification codes are written to the private `app/data/outbox/` directory. Keep the SQLite database and test outbox private.
 
 <details>
 <summary>Run the historical and browser checks</summary>
@@ -123,8 +137,6 @@ The hosted-mode browser test uses a local HTTPS proxy by default and requires Op
 
 </details>
 
-## 🎨 Studio origin and limits
-
-CareLoop began in A1Asset AI Studio. The [original Studio archive](studio-original/) shows the early onboarding simulation; [checkpoint 10.2.5](reference-10.2.5/) preserves a separately tested accessibility reference. The full-stack [app](app/) was then developed and tested on GitHub. Railway serves the hosted demo, while Studio's preview is a separate environment. A Studio preview must label any mocked OCR, email, alert, or audio as simulation.
+## Prototype limits
 
 This remains a **synthetic hackathon prototype**. Demo verification does not establish mailbox ownership; hosted data may reset on redeployment. It cannot confirm medication ingestion, offer medical advice, or safely serve real health information. A real-user pilot would need independent clinical, accessibility, security, and privacy review.
