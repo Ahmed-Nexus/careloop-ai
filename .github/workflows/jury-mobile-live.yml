@@ -1,0 +1,106 @@
+name: Jury mobile live smoke test
+
+on:
+  push:
+    branches: [codex-dev]
+    paths:
+      - '.github/workflows/jury-mobile-live.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated browser test tooling
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Run live mobile judge journey with fresh fictional accounts
+        run: |
+          cat > .jury-mobile-audit.mjs <<'CARELOOP_TEST'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          import {randomBytes} from 'node:crypto';
+          import {mkdir} from 'node:fs/promises';
+          await mkdir('jury-mobile-evidence',{recursive:true});
+          const base='https://careloop-web-demo.up.railway.app/';
+          const out='jury-mobile-evidence';
+          const pass='Synthetic-'+randomBytes(12).toString('hex')+'!';
+          const run=Date.now().toString(36);
+          let browser;
+          const errors=[];
+          const action=(p,k)=>p.locator('[data-action="'+k+'"]').first();
+          const click=(p,k)=>action(p,k).click({timeout:15000});
+          const field=(p,n)=>p.locator('main [name="'+n+'"]').first();
+          const nav=(p,k)=>click(p,'nav-'+k);
+          const settled=p=>p.locator('#main[aria-busy=false]').waitFor({timeout:20000});
+          const visible=(p,s)=>p.locator(s).first().waitFor({timeout:20000});
+          async function lang(p,l){await p.locator('#languageMenu').selectOption(l);assert.equal(await p.locator('html').getAttribute('lang'),l);assert.equal(await p.locator('html').getAttribute('dir'),l==='ar'?'rtl':'ltr')}
+          async function photo(p,name){
+           const metrics=await p.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,off:[...document.querySelectorAll('main button,main input,main textarea,main select')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()).filter(r=>r.left < -1||r.right>innerWidth+1).length}));
+           assert.ok(metrics.scroll<=metrics.width+1,'page overflow '+JSON.stringify(metrics));assert.equal(metrics.off,0,'outside viewport '+name);
+           await p.screenshot({path:out+'/'+name+'.png',fullPage:true});console.log('PASS mobile layout '+name+' '+JSON.stringify(metrics))
+          }
+          async function account(p,role,name,email){
+           await p.goto(base,{waitUntil:'domcontentloaded',timeout:40000});await visible(p,'#languageMenu');
+           await click(p,'signUp');await field(p,'email').fill(email);await field(p,'password').fill(pass);await field(p,'synthetic').check();await p.locator('form [data-action=signUp]').click();
+           await p.locator('.mailbox-panel summary').click();await field(p,'mailPassword').fill(pass);await click(p,'demoMailbox');
+           await p.waitForFunction(()=>document.querySelector('input[name=token]')?.value?.length===64,{},{timeout:20000});
+           await p.locator('form [data-action=verify]').click();
+           await visible(p,'form [data-action=signIn]');await field(p,'email').fill(email);await field(p,'password').fill(pass);await p.locator('form [data-action=signIn]').click();
+           await p.locator('input[name=role][value='+role+']').check();await click(p,'continue');await field(p,'displayName').fill(name);
+           if(role==='patient')await field(p,'conditionNote').fill('Private synthetic note');
+           await field(p,'privacyAccepted').check();await click(p,'finishSetup');await visible(p,'[data-action=nav-today]');
+           console.log('PASS '+role+' signup, simulated mailbox verification, login and onboarding')
+          }
+          try{
+           browser=await chromium.launch({headless:true});
+           const patientContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'es-ES',deviceScaleFactor:2});
+           const familyContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'en-CA',deviceScaleFactor:2});
+           const patient=await patientContext.newPage(),family=await familyContext.newPage();
+           for(const p of [patient,family])p.on('pageerror',e=>errors.push(e.message));
+           const e1='mobile-patient-'+run+'@example.test',e2='mobile-family-'+run+'@example.test';
+           await patient.goto(base,{waitUntil:'domcontentloaded',timeout:40000});await visible(patient,'#languageMenu');
+           assert.equal(await patient.locator('#languageMenu').inputValue(),'es');await photo(patient,'01-mobile-es-login');
+           await account(patient,'patient','Synthetic mobile patient',e1);await account(family,'family','Synthetic mobile caregiver',e2);
+           assert.equal(await family.locator('#languageMenu').inputValue(),'en');
+           await lang(patient,'en');await nav(patient,'ocr');await click(patient,'ocr-sample-covered');await click(patient,'scanOcr');await settled(patient);
+           await visible(patient,'.ocr-field .unread');assert.equal(await action(patient,'approveOcr').count(),0);
+           await photo(patient,'02-covered-not-read');await nav(patient,'today');assert.equal(await action(patient,'taken').count(),0);console.log('PASS actual OCR covered amount fails closed');
+           await nav(patient,'ocr');await click(patient,'ocr-sample-clear');await click(patient,'scanOcr');await settled(patient);await visible(patient,'main [name=ocrReviewed]');assert.equal(await patient.locator('.ocr-fields .ocr-field').count(),3);
+           await field(patient,'ocrReviewed').check();await click(patient,'approveOcr');await settled(patient);await nav(patient,'today');await visible(patient,'[data-action=taken]');
+           console.log('PASS clear OCR only becomes available after explicit label review');
+           await nav(patient,'connections');await field(patient,'recipientEmail').fill(e2);await field(patient,'consent').check();await click(patient,'generate');await visible(patient,'.code-box textarea');
+           const code=await patient.locator('.code-box textarea').inputValue();await nav(family,'connections');await field(family,'invitation').fill(code);await click(family,'accept');
+           await nav(family,'today');await visible(family,'.family-med');assert.equal(await family.locator('.care-card').count(),0);
+           console.log('PASS separate caregiver invited with consent');
+           await nav(patient,'today');await lang(patient,'es');await field(patient,'reply').fill('Casi lo he tomado');await click(patient,'analyze');await visible(patient,'.status.clarify');assert.equal(await patient.locator('.care-card').count(),0);
+           await photo(patient,'03-patient-es-stop');
+           await click(family,'refresh');await visible(family,'.status.clarify');assert.equal(await family.locator('.care-card').count(),0);assert.ok(!(await family.locator('main').innerText()).includes('Private synthetic note'));await photo(family,'04-caregiver-en-stop');
+           await lang(patient,'ar');assert.equal(await patient.locator('.history .event').count(),1);assert.match(await patient.locator('.last-reply').innerText(),/Casi lo he tomado/);await photo(patient,'05-patient-ar-rtl-stop');await lang(patient,'es');
+           await field(patient,'reply').fill('Sí, ya lo he tomado');await click(patient,'analyze');await patient.waitForFunction(()=>document.querySelectorAll('.history .event').length===2,{},{timeout:15000});assert.equal(await patient.locator('.care-card').count(),0);await click(family,'refresh');await settled(family);assert.equal(await family.locator('.care-card').count(),0);console.log('PASS affirmative text alone remains unconfirmed');
+           await click(patient,'taken');await visible(patient,'.care-card');await click(family,'refresh');await visible(family,'.care-card');assert.match(await family.locator('.care-card').innerText(),/Self-reported, not verified/i);await photo(family,'06-caregiver-en-card');
+           await nav(patient,'lab');for(let i=0;i<3;i++)await click(patient,'trap-'+i);assert.match(await patient.locator('.compact-metrics').innerText(),/3\/3/);await photo(patient,'07-safety-lab');await click(patient,'resetLab');assert.match(await patient.locator('.compact-metrics').innerText(),/0\/3/);
+           assert.deepEqual(errors,[]);console.log('PASS ALL LIVE MOBILE JUDGE CHECKS; zero page JS errors; separate fictional accounts only');
+          }catch(e){console.error('FAIL',e.stack);process.exitCode=1;}finally{await browser?.close()}
+          CARELOOP_TEST
+          node .jury-mobile-audit.mjs
+      - name: Upload synthetic mobile evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: careloop-live-mobile-judge-evidence
+          path: app/jury-mobile-evidence/
+          if-no-files-found: warn
+
