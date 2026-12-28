@@ -36,6 +36,12 @@ This repository is a source snapshot with a fresh Git history to protect contrib
 The project remains a synthetic-data hackathon prototype, not a clinical or production-ready system. The submitted video is visual demonstration evidence; the code and test artifacts are separate sources of evidence. Studio activity and any contribution percentage should be assessed by the organizers from the actual account history.
 
 
+## Historical Studio capture
+
+[![Early CareLoop HTML inside the A1Asset Studio sandbox](careloop-studio-early-preview.jpg)](careloop-studio-early-preview.jpg)
+
+Historical capture: the native Preview App modal, the four language controls, and synthetic sample-data notice. The background was already obscured in this capture. It documents the earliest interface, not the final application or a full backend in Studio. The saved history and other account-specific captures remain private for organizer verification.
+
 ## December 28 review: additional independently reproducible evidence
 
 - **Historical Studio Live Preview:** the CareLoop project folder displayed three saved conversations, and the earlier HTML conversation opened through the native **Preview App** control. The first prototype displayed the four language buttons in Desktop and Mobile sandbox modes; selecting ES in Mobile displayed “Diferentes idiomas. Una familia. Un CareLoop.” This confirms the historical first-step preview, not the final full-stack app.
